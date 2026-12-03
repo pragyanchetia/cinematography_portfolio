@@ -1,0 +1,15 @@
+
+  .contact_Part{
+    @apply relative text-center mt-[17vh];
+  }
+
+  a > .hire_Me {
+    @apply font-medium uppercase text-[#ededed] mobile:text-[2.4rem] tablet:text-[4rem] laptop:text-[6rem];
+  }
+
+  a > .hire_Me:hover{
+    @apply text-[#da0037] ;
+    -webkit-transition: all .2s ease-in-out;
+  }
+
+ 
