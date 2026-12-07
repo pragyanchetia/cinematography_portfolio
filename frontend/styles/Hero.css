@@ -1,18 +1,1 @@
-
-  h1 {
-    @apply text-center text-[#ededed] font-extrabold;
-  } 
-
-  .heading{
-    @apply absolute top-[45vh] w-full z-0;
-  }
-
-  @media screen and (max-width: 600px) {
-    .heading{
-      @apply top-[30vh];
-    }
-    .hero{
-      @apply h-[80vh];
-    }
-    
-  }
+/* Legacy Hero.css cleared — Hero uses Tailwind + glass-panel */

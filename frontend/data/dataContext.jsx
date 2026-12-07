@@ -1,50 +1,77 @@
-export const videoData= [
-    {
-        embededCode: 'FShDBond7Zg',
-        title: 'Girls Volleyball Tournament',
-        description: "A girl's Vollyball match organized by PBH",
-        category: 'Promo',
-    },
-    {
-        embededCode: 'dF4Gni4ykbc',
-        title: 'ANUBHUTI(Cover Video)',
-        description: 'Cover videography of Anubhuti assamese song',
-        category: 'music video',
-    },
-    {
-        embededCode: 'lRBCxzauFn8',
-        title: 'Udayanmukh 3.0',
-        description: 'Udayanmukh 3.0 Aftermovie by PBH',
-        category: 'Promo',
-    },
-    {
-        embededCode: '3svT2Bdqfls',
-        title: 'The Spirit Of Bihu',
-        description: 'Bihu is emotion',
-        category: 'Promo',
-    },
-    {
-        embededCode: 'pHG5pz_YMVE',
-        title: "Let's Break The Chain",
-        description: "The inheritance of ragging. Let's brake the chain once and for all",
-        category: 'Short film',
-    },
-    {
-        embededCode: '-Y0rr4caSjE',
-        title: 'ATMOKOTHA',
-        description: '',
-        category: 'Music video',
-    },
-    {
-        embededCode: 'sT_UUVJBXCg',
-        title: 'CODE 171',
-        description: '',
-        category: 'Music video',
-    },
-    {
-        embededCode: 'RI_W2zD19fg',
-        title: 'Superstar Entry',
-        description: '',
-        category: 'Special',
-    }
-]
+export const videoData = [
+  {
+    driveId: '1_69BuZEp7rnbiX7F8o3aOrPJxPzeTbhP',
+    embededCode: 'drive-1_69BuZEp7rnbiX7F8o3aOrPJxPzeTbhP',
+    title: 'Visual Showreel',
+    description:
+      'Signature cinematography and atmospheric frames streamed in our custom cinema player.',
+    category: 'Special',
+    year: '2025',
+    role: 'Director & Cinematographer',
+  },
+  {
+    embededCode: 'pHG5pz_YMVE',
+    title: "Let's Break The Chain",
+    description:
+      "A narrative short film confronting the inheritance of ragging — let's break the chain once and for all.",
+    category: 'Short Film',
+    year: '2024',
+    role: 'Director & Editor',
+  },
+  {
+    embededCode: 'dF4Gni4ykbc',
+    title: 'Anubhuti',
+    description: 'Cinematic cover videography of the Assamese song Anubhuti.',
+    category: 'Music Video',
+    year: '2024',
+    role: 'Cinematographer',
+  },
+  {
+    embededCode: 'lRBCxzauFn8',
+    title: 'Udayanmukh 3.0',
+    description: 'Official Udayanmukh 3.0 event aftermovie produced with PBH.',
+    category: 'Promo',
+    year: '2024',
+    role: 'Director / Editor',
+  },
+  {
+    embededCode: '3svT2Bdqfls',
+    title: 'The Spirit Of Bihu',
+    description: 'Capturing the rhythm, warmth, and cultural emotion of Bihu.',
+    category: 'Promo',
+    year: '2023',
+    role: 'Filmmaker',
+  },
+  {
+    embededCode: '-Y0rr4caSjE',
+    title: 'Atmokotha',
+    description: 'Visual storytelling and mood-driven music video production.',
+    category: 'Music Video',
+    year: '2024',
+    role: 'Director',
+  },
+  {
+    embededCode: 'sT_UUVJBXCg',
+    title: 'Code 171',
+    description: 'High-contrast atmospheric music video with dynamic pacing.',
+    category: 'Music Video',
+    year: '2024',
+    role: 'Director & Editor',
+  },
+  {
+    embededCode: 'FShDBond7Zg',
+    title: 'Girls Volleyball Tournament',
+    description: 'High-energy tournament highlight reel organized by PBH.',
+    category: 'Promo',
+    year: '2023',
+    role: 'Videographer',
+  },
+  {
+    embededCode: 'RI_W2zD19fg',
+    title: 'Superstar Entry',
+    description: 'Dramatic theatrical entry sequence cut for maximum impact.',
+    category: 'Special',
+    year: '2024',
+    role: 'Director',
+  },
+];

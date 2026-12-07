@@ -2,3 +2,12 @@ node_modules/
 .next/
 .env*
 .DS_Store
+
+# Local design references & raw photo sources
+carousal.png
+flow.png
+trans.png
+frontend/photos/
+frontend/public/assets/about-chinmoy.jpg
+frontend/public/assets/about-chinmoy-cutout.png
+frontend/public/assets/about-cutout.png

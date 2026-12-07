@@ -6,23 +6,26 @@ module.exports = {
     './app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
-    screens: {
-      'mobile': '200px',
-      //(min-width: 200px)
-
-      'tablet': '540px',
-      //(min-width: 540px)
-
-      'laptop': '1024px',
-      //(min-width: 1024px)
-
-      'desktop': '1280px',
-      //(min-width: 1280px)
+    extend: {
+      screens: {
+        mobile: '200px',
+        tablet: '640px',
+        laptop: '1024px',
+        desktop: '1280px',
+      },
+      fontFamily: {
+        sans: ['"Forum"', '"Cormorant"', 'Georgia', 'serif'],
+        display: ['"Forum"', '"Cormorant"', 'Georgia', 'serif'],
+        serif: ['"Forum"', '"Cormorant"', 'Georgia', 'serif'],
+        mono: ['"Forum"', '"Cormorant"', 'Georgia', 'serif'],
+      },
+      colors: {
+        obsidian: '#0b0b0d',
+        charcoal: '#161619',
+        graphite: '#1f1f24',
+        accent: '#e5e5e5',
+      },
     },
-    fontFamily: {
-      'sans': ['Lato', 'sans-serif'],
-      
-    }
   },
   plugins: [],
-}
+};

@@ -1,94 +1,171 @@
-'use client'
+'use client';
 
-//Stylesheet:
-import "./styles.css";  
 import { useState } from 'react';
-import ReactPlayer from 'react-player';
-
 import Nav from '@/components/Navbar';
 import Footer from '@/components/Footer';
-
-//Context data:
+import VideoModal from '@/components/VideoModal';
 import { videoData } from '@/data/dataContext';
-import Image from "next/image";
+import { FiPlay, FiArrowUp } from 'react-icons/fi';
 
+const ThumbImage = ({ video }) => {
+  const [thumbFailed, setThumbFailed] = useState(false);
+  const [src, setSrc] = useState(
+    `https://img.youtube.com/vi/${video.embededCode}/maxresdefault.jpg`
+  );
 
-const Page = () => { 
+  if (video.driveId) {
+    if (thumbFailed) {
+      return (
+        <video
+          src={`/api/video/${video.driveId}#t=1.5`}
+          preload="metadata"
+          muted
+          playsInline
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 pointer-events-none"
+        />
+      );
+    }
+    return (
+      <img
+        src={`/api/thumbnail/${video.driveId}`}
+        alt={video.title}
+        onError={() => setThumbFailed(true)}
+        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+      />
+    );
+  }
 
-  const [videos, setVideos] = useState(videoData);
-  
-  //Overlay States:
-  const [showOverlay, setShowOverlay] = useState(false);
-  const [videoID, setVideoID] = useState('');
+  return (
+    <img
+      src={src}
+      alt={video.title}
+      onError={() => {
+        if (src.includes('maxresdefault')) {
+          setSrc(
+            `https://img.youtube.com/vi/${video.embededCode}/hqdefault.jpg`
+          );
+        }
+      }}
+      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+    />
+  );
+};
 
-  //Filter buttons Array: copying all the category from the videoData array:
-  const filterBtns= [...new Set(videoData.map((vid)=> vid.category))];
+const Page = () => {
+  const [activeCat, setActiveCat] = useState('All');
+  const [selectedVideo, setSelectedVideo] = useState(null);
 
-  //Filter value change function:
-  const onFilterValueChanged=(currCat)=>{
-    const videoByCategory = videoData.filter((newVal) => {
-      return newVal.category === currCat;
-    });
-    setVideos(videoByCategory);
-  } 
-  
-  //Overlay functions:
-  const openVideoOverlay = (videoID) => {
-    console.log("clicked")
-    setVideoID(videoID);
-    setShowOverlay(true);
-  };
+  const categories = ['All', ...new Set(videoData.map((vid) => vid.category))];
 
-  const closeVideoOverlay = () => {
-    setVideoID('');
-    setShowOverlay(false);
-  };
+  const videos =
+    activeCat === 'All'
+      ? videoData
+      : videoData.filter((vid) => vid.category === activeCat);
 
-return (
-  <div className='main_div'>
-    <Nav />
- 
+  return (
+    <div className="min-h-screen bg-transparent text-[#f2f2f3] flex flex-col justify-between">
+      <Nav />
 
-    <div className='filter_section'>
-          {
-            filterBtns.map((vidCat, id)=>(
-                <button className="filter_buttons" key={id} onClick={()=>onFilterValueChanged(vidCat)}>
-                    {vidCat}
-                </button> 
-            ))
-          }
-          <button className="filter_buttons" onClick={()=>setVideos(videoData)}>
-            All
-          </button>
+      <main className="max-w-7xl w-full mx-auto px-4 tablet:px-8 laptop:px-14 pt-32 tablet:pt-40 pb-24">
+        {/* Page Header */}
+        <div className="border-b border-white/10 pb-10 flex flex-col laptop:flex-row laptop:items-end justify-between gap-8">
+          <div>
+            <span className="text-[10px] tracking-[0.28em] uppercase text-white/45 block mb-3">
+              Complete Filmography &amp; Archive
+            </span>
+            <h1 className="font-display text-4xl tablet:text-6xl font-bold tracking-tight text-white">
+              Selected Works
+            </h1>
+          </div>
+
+          {/* Filter Pills */}
+          <div className="flex flex-wrap items-center gap-2">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCat(cat)}
+                className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] transition-all duration-200 ${
+                  activeCat === cat
+                    ? 'bg-white text-[#111114]'
+                    : 'bg-white/[0.06] text-white/70 border border-white/10 hover:bg-white/15 hover:text-white'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Video Archive Grid */}
+        <div className="mt-12 grid grid-cols-1 tablet:grid-cols-2 laptop:grid-cols-3 gap-7">
+          {videos.map((video, idx) => (
+            <article
+              key={video.embededCode}
+              data-testid="openOverlay"
+              onClick={() => setSelectedVideo(video)}
+              className="group rounded-xl overflow-hidden bg-[#131318] border border-white/15 hover:border-white/30 transition-all duration-300 cursor-pointer flex flex-col shadow-[0_16px_45px_rgba(0,0,0,0.4)]"
+            >
+              <div className="relative aspect-video overflow-hidden bg-black">
+                <ThumbImage video={video} />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+
+                <span className="absolute top-3.5 left-3.5 rounded-full bg-black/70 border border-white/15 px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-white/80">
+                  {video.category}
+                </span>
+
+                <div className="absolute inset-0 flex items-center justify-center opacity-85 group-hover:opacity-100 transition">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black/65 border border-white/25 text-white group-hover:bg-white group-hover:text-[#111114] group-hover:scale-110 transition-all duration-300">
+                    <FiPlay className="w-5 h-5 ml-0.5" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between text-[11px] font-mono text-white/40 mb-1.5">
+                    <span>#{String(idx + 1).padStart(2, '0')}</span>
+                    <span>{video.year || '2024'}</span>
+                  </div>
+                  <h2 className="font-display text-lg font-semibold text-white group-hover:text-white/90">
+                    {video.title}
+                  </h2>
+                  {video.description && (
+                    <p className="mt-2 text-xs text-white/55 leading-relaxed line-clamp-2">
+                      {video.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-white/50 group-hover:text-white transition">
+                  <span>{video.role || 'Director'}</span>
+                  <span>Watch Film →</span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {/* Back to Top */}
+        <div className="mt-16 flex justify-end">
+          <a
+            href="#"
+            className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] hover:bg-white hover:text-[#111114] border border-white/15 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-white/80 transition"
+          >
+            <span>Back to Top</span>
+            <FiArrowUp className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </main>
+
+      <Footer />
+
+      <VideoModal
+        video={selectedVideo}
+        onClose={() => setSelectedVideo(null)}
+      />
     </div>
+  );
+};
 
-    {/* Video Section: */}
-    <div className="video_Section">
-      {videos.map((video, id)=>{
-        return( 
-          <div key={id} data-testid="openOverlay" onClick={()=>openVideoOverlay(video.embededCode)}  className="video_Card"> 
-            <Image src={`http://img.youtube.com/vi/${video.embededCode}/0.jpg`}  alt="thumbnail_load"/>
-            <div className="video_Title">
-              <div>{video.title}</div>
-              <div className='video_Description'>{video.description}</div>
-            </div>
-          </div> 
-        )
-      })}
-    </div>
-
-    {/* Overlay playe: */}
-    {showOverlay && ( 
-      <div data-testid="overlay" data-aos="zoom-in" className="video_Overlay">
-          <ReactPlayer width={'70vw'} height={'60vh'} style={{margin:"auto", aspectRatio:16/9}} url={`https://www.youtube.com/embed/${videoID}`} light playing controls/>
-          <button className="close_Button" onClick={closeVideoOverlay}>x</button>
-      </div>
-    )}
-
-    <a href="#" className="top">Back to Top</a>  
-    
-    <Footer/> 
-  </div>
-)}
-
-export default Page
+export default Page;
