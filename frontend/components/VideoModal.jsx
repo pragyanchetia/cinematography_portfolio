@@ -409,10 +409,12 @@ const VideoModal = ({ video, onClose }) => {
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          maxWidth: 'min(94vw, 920px, calc((92dvh - 7.5rem) * 16 / 9))',
+          maxWidth: video.isShort
+            ? 'min(92vw, 420px, calc((92dvh - 7.5rem) * 9 / 16))'
+            : 'min(94vw, 920px, calc((92dvh - 7.5rem) * 16 / 9))',
           maxHeight: '92dvh',
         }}
-        className="relative w-full flex flex-col rounded-2xl bg-[#141418] border border-white/15 shadow-[0_30px_100px_rgba(0,0,0,0.85)] overflow-hidden"
+        className="relative w-full flex flex-col rounded-2xl bg-[#141112] border border-[#f6f2ec]/15 shadow-[0_30px_100px_rgba(0,0,0,0.85)] overflow-hidden"
       >
         {/* Modal Header */}
         <div className="shrink-0 flex items-center justify-between gap-4 px-4 tablet:px-6 py-3 border-b border-white/10 bg-[#18181d]">
@@ -438,12 +440,20 @@ const VideoModal = ({ video, onClose }) => {
         {video.driveId ? (
           <CustomDrivePlayer driveId={video.driveId} title={video.title} />
         ) : (
-          <div className="relative w-full aspect-video bg-black min-h-0">
+          <div
+            className={`relative w-full ${
+              video.isShort ? 'aspect-[9/16]' : 'aspect-video'
+            } bg-black min-h-0`}
+          >
             <iframe
               className="absolute inset-0 w-full h-full"
-              src={`https://www.youtube.com/embed/${video.embededCode}?autoplay=1&rel=0&modestbranding=1`}
-              title={video.title}
+              src={`https://www.youtube.com/embed/${video.embededCode}?${
+                video.embedSi ? `si=${encodeURIComponent(video.embedSi)}&` : ''
+              }autoplay=1&rel=0&modestbranding=1`}
+              title={video.title || 'YouTube video player'}
+              frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
             />
           </div>

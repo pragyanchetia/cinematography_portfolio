@@ -130,8 +130,8 @@ const Nav = () => {
         <div
           className={`rounded-2xl backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${
             scrolled || pathname !== '/'
-              ? 'mt-2.5 tablet:mt-3 px-5 tablet:px-6 py-2.5 bg-[#0e0e14]/[0.82] border border-white/20 shadow-[0_18px_48px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.12)]'
-              : 'mt-4 tablet:mt-5 px-5 tablet:px-7 py-3.5 bg-[#111117]/[0.58] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
+              ? 'mt-2.5 tablet:mt-3 px-5 tablet:px-6 py-2.5 bg-[#100d0e]/[0.78] border border-[#f6f2ec]/20 shadow-[0_18px_48px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(246,242,236,0.12)]'
+              : 'mt-4 tablet:mt-5 px-5 tablet:px-7 py-3.5 bg-[#120f10]/[0.52] border border-[#f6f2ec]/15 shadow-[inset_0_1px_0_rgba(246,242,236,0.1)]'
           }`}
         >
           <nav className="flex items-center justify-between">

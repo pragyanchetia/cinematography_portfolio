@@ -10,7 +10,9 @@ import { FiPlay, FiArrowUp } from 'react-icons/fi';
 const ThumbImage = ({ video }) => {
   const [thumbFailed, setThumbFailed] = useState(false);
   const [src, setSrc] = useState(
-    `https://img.youtube.com/vi/${video.embededCode}/maxresdefault.jpg`
+    video.isShort
+      ? `https://i.ytimg.com/vi/${video.embededCode}/oar2.jpg`
+      : `https://img.youtube.com/vi/${video.embededCode}/maxresdefault.jpg`
   );
 
   if (video.driveId) {
@@ -40,7 +42,9 @@ const ThumbImage = ({ video }) => {
       src={src}
       alt={video.title}
       onError={() => {
-        if (src.includes('maxresdefault')) {
+        if (src.includes('oar2')) {
+          setSrc(`https://i.ytimg.com/vi/${video.embededCode}/hq2.jpg`);
+        } else if (src.includes('maxresdefault')) {
           setSrc(
             `https://img.youtube.com/vi/${video.embededCode}/hqdefault.jpg`
           );
@@ -104,7 +108,7 @@ const Page = () => {
               key={video.embededCode}
               data-testid="openOverlay"
               onClick={() => setSelectedVideo(video)}
-              className="group rounded-xl overflow-hidden bg-[#131318] border border-white/15 hover:border-white/30 transition-all duration-300 cursor-pointer flex flex-col shadow-[0_16px_45px_rgba(0,0,0,0.4)]"
+              className="group rounded-xl overflow-hidden bg-[#131011]/78 backdrop-blur-sm border border-[#f6f2ec]/15 hover:border-[#e6bfa3]/40 transition-all duration-300 cursor-pointer flex flex-col shadow-[0_16px_45px_rgba(0,0,0,0.42)]"
             >
               <div className="relative aspect-video overflow-hidden bg-black">
                 <ThumbImage video={video} />

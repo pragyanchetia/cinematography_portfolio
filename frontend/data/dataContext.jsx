@@ -10,6 +10,148 @@ export const videoData = [
     role: 'Director & Cinematographer',
   },
   {
+    embededCode: 'Ed3pjj8ysns',
+    embedSi: 'GXEhqpIK22-21LWt',
+    title: 'Ek Pristha Alap',
+    description:
+      'Poetic visual piece and atmospheric storytelling by Freaky Frames.',
+    category: 'Short Film',
+    year: '2025',
+    role: 'Director & Cinematographer',
+  },
+  {
+    embededCode: 'qufJX3vNWog',
+    embedSi: 'Xk5QzwtqgfpmBb3F',
+    title: 'As The Sun Sleeps Away',
+    description:
+      'As the sun sleeps away, the campus turns into a canvas — Tezpur University visual study by Freaky Frames.',
+    category: 'Special',
+    year: '2025',
+    role: 'Cinematographer & Editor',
+  },
+  {
+    embededCode: 'SgDsJ60moBs',
+    embedSi: 'OocCggra8Zt3FvXi',
+    title: 'Something In The Way',
+    description:
+      'Moody, shadow-drenched cinematic visual piece cut to atmospheric rhythm by Freaky Frames.',
+    category: 'Special',
+    year: '2025',
+    role: 'Director & Cinematographer',
+  },
+  {
+    embededCode: 'IrBGs7bSfrE',
+    embedSi: '9lVftS_hYcNW7Bwo',
+    title: 'Fightback',
+    description:
+      'High-intensity narrative short by Freaky Frames capturing resilience and grit.',
+    category: 'Short Film',
+    year: '2025',
+    role: 'Director & Editor',
+  },
+  {
+    embededCode: '3jKH-3dFzTQ',
+    embedSi: '03rEHbD00GZt-obr',
+    title: "Don't Chat While Driving",
+    description:
+      'A crisp road-safety awareness short film by Freaky Frames highlighting distracted driving.',
+    category: 'Short Film',
+    year: '2025',
+    role: 'Director & Editor',
+  },
+  {
+    embededCode: 'iicsXsNLtPo',
+    embedSi: '2j3Chs0xWsdA2IFl',
+    title: 'Avinash As Football Secretary',
+    description:
+      'Campaign promo visual crafted by Freaky Frames for Avinash as Football Secretary.',
+    category: 'Promo',
+    year: '2025',
+    role: 'Director & Editor',
+  },
+  {
+    embededCode: 'HaVG3MT1N7Y',
+    embedSi: 'weZmy5JsHNKIlP8F',
+    isShort: true,
+    title: 'Ruonii',
+    description:
+      'Cinematic visual portrait of Assamese village life, paddy fields, and traditional farming by Freaky Frames.',
+    category: 'Shorts',
+    year: '2025',
+    role: 'Cinematographer & Editor',
+  },
+  {
+    embededCode: '7Ly2XlyvvXQ',
+    embedSi: 'lWGlCfOoybeDBuAr',
+    isShort: true,
+    title: 'Seedlings For Transplantation',
+    description:
+      'Atmospheric rural Assam vignette capturing paddy seedlings pulled for transplantation by Freaky Frames.',
+    category: 'Shorts',
+    year: '2025',
+    role: 'Cinematographer & Editor',
+  },
+  {
+    embededCode: 'BiBESFk0n8A',
+    embedSi: 'oT0roTEO41WFRkkJ',
+    title: 'Epiyola Sah',
+    description:
+      'Assamese music video from Maya Michil featuring MYUR, Utathya, Samujwal, Kobeen, Kaushik & Dipshankar (Mayanad Production).',
+    category: 'Music Video',
+    year: '2025',
+    role: 'Cinematographer & Editor',
+  },
+  {
+    embededCode: 'Oz4ieMXBn0Q',
+    embedSi: 'nBT5vMK2yMmgdQny',
+    title: 'Roi Asu',
+    description:
+      'Assamese narrative short film (ৰৈ আছো) featuring Chatrapati, Twinkle, Bhaskar, and Subra.',
+    category: 'Short Film',
+    year: '2025',
+    role: 'Cinematographer & Editor',
+  },
+  {
+    embededCode: '0Ou76k5Hf7s',
+    embedSi: 'Nti_vZJAd1dhHwTI',
+    title: 'Jibanor Graph',
+    description:
+      'Graph of Life — an Assamese narrative short film by Chinmoy Gogoi exploring the turns and quiet truths of life.',
+    category: 'Short Film',
+    year: '2025',
+    role: 'Director & Filmmaker',
+  },
+  {
+    embededCode: 't9U-Fb5oC6g',
+    embedSi: 'iUI4EGQrsLfYwLQ1',
+    title: "Let's End The Cycle",
+    description:
+      'A compelling narrative short film confronting destructive cycles and choosing change.',
+    category: 'Short Film',
+    year: '2025',
+    role: 'Director & Editor',
+  },
+  {
+    embededCode: 'ia5GgeOVsms',
+    embedSi: 'VuwgcKcGGDgpVzZv',
+    title: 'Ghapmaari',
+    description:
+      'Official music video for Siyor (prod. by B2) — bold performance framing, atmosphere, and rhythmic cuts.',
+    category: 'Music Video',
+    year: '2025',
+    role: 'Cinematographer & Editor',
+  },
+  {
+    embededCode: 'jscqfuN83Xo',
+    embedSi: 'Yt3JTS1k3mfmsw3d',
+    title: 'On The Couch — Ep. 03',
+    description:
+      'Khanjan Kishore Nath on films, books, philosophy, and cinema — OTC Podcast Episode 03.',
+    category: 'Special',
+    year: '2025',
+    role: 'Cinematographer & Editor',
+  },
+  {
     embededCode: 'pHG5pz_YMVE',
     title: "Let's Break The Chain",
     description:

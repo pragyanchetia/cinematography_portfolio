@@ -7,8 +7,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #0b0b0f;
-    color: #f2f2f3;
+    background-color: #0c0a0b;
+    color: #f6f2ec;
     font-family: 'Forum', 'Cormorant', Georgia, serif;
     font-variant-numeric: lining-nums;
     font-feature-settings: 'lnum' 1;
@@ -17,7 +17,7 @@
   body {
     min-height: 100vh;
     width: 100%;
-    background-color: #0b0b0f;
+    background-color: #0c0a0b;
     font-family: 'Forum', 'Cormorant', Georgia, serif;
     overflow-x: hidden;
   }
@@ -133,6 +133,24 @@ span.hero-line-item {
     -webkit-mask-image: none !important;
     mask-image: none !important;
     filter: none !important;
+  }
+}
+
+/* Responsive widescreen-fitted 9:16 YouTube Short background plane:
+   - Mobile / Portrait: natural 1:1 9:16 cover (nearly entire vertical frame visible).
+   - Desktop / Widescreen: fits ~40%+ more vertical frame height in view while smoothly
+     spanning full 100vw width with zero black bars or seams. */
+.bg-short-fit-iframe {
+  width: max(106vw, calc(106vh * 9 / 16));
+  height: max(106vh, calc(106vw * 16 / 9));
+  transform: translate3d(-50%, -50%, 0);
+}
+
+@media (min-aspect-ratio: 11/10) {
+  .bg-short-fit-iframe {
+    width: max(82vw, calc(106vh * 9 / 16));
+    height: max(106vh, calc(82vw * 16 / 9));
+    transform: translate3d(-50%, -50%, 0) scaleX(1.26);
   }
 }
 

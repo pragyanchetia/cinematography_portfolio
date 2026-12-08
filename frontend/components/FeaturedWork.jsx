@@ -31,7 +31,9 @@ const SprocketRow = ({ position = 'top' }) => (
 const FilmThumb = ({ vid }) => {
   const [thumbFailed, setThumbFailed] = useState(false);
   const [src, setSrc] = useState(
-    `https://img.youtube.com/vi/${vid.embededCode}/maxresdefault.jpg`
+    vid.isShort
+      ? `https://i.ytimg.com/vi/${vid.embededCode}/oar2.jpg`
+      : `https://img.youtube.com/vi/${vid.embededCode}/maxresdefault.jpg`
   );
 
   if (vid.driveId) {
@@ -63,7 +65,9 @@ const FilmThumb = ({ vid }) => {
       alt={vid.title}
       draggable={false}
       onError={() => {
-        if (src.includes('maxresdefault')) {
+        if (src.includes('oar2')) {
+          setSrc(`https://i.ytimg.com/vi/${vid.embededCode}/hq2.jpg`);
+        } else if (src.includes('maxresdefault')) {
           setSrc(`https://img.youtube.com/vi/${vid.embededCode}/hqdefault.jpg`);
         }
       }}
@@ -102,7 +106,9 @@ const HoverVideoPreview = ({ vid }) => {
     );
   }
 
-  const ytPreviewSrc = `https://www.youtube.com/embed/${vid.embededCode}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${vid.embededCode}&iv_load_policy=3&disablekb=1`;
+  const ytPreviewSrc = `https://www.youtube.com/embed/${vid.embededCode}?${
+    vid.embedSi ? `si=${encodeURIComponent(vid.embedSi)}&` : ''
+  }autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&loop=1&playlist=${vid.embededCode}&iv_load_policy=3&disablekb=1`;
 
   return (
     <div
@@ -114,11 +120,14 @@ const HoverVideoPreview = ({ vid }) => {
         src={ytPreviewSrc}
         title={`${vid.title} preview`}
         allow="autoplay; encrypted-media"
+        referrerPolicy="strict-origin-when-cross-origin"
         tabIndex={-1}
         onLoad={() => {
           setTimeout(() => setReady(true), 220);
         }}
-        className="pointer-events-none absolute top-1/2 left-1/2 w-[124%] h-[124%] -translate-x-1/2 -translate-y-1/2 border-0"
+        className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-0 ${
+          vid.isShort ? 'w-[108%] aspect-[9/16] h-auto' : 'w-[124%] h-[124%]'
+        }`}
       />
     </div>
   );
@@ -211,7 +220,8 @@ const FeaturedWork = ({ onPlayVideo }) => {
     let isVisible = true;
     let lastTime = performance.now();
     let stageWidth = stageRef.current ? stageRef.current.offsetWidth : 1040;
-    const AUTO_DEG_PER_SEC = 8.0;
+    const VISUAL_SLOT_DEG = 40; // Fixed 40° visual spacing so 3-card stage stays crisp at any video count
+    const AUTO_DEG_PER_SEC = stepDeg / 5.0; // Consistent 5s auto-advance per film
 
     const updateStageWidth = () => {
       if (stageRef.current) {
@@ -233,10 +243,11 @@ const FeaturedWork = ({ onPlayVideo }) => {
         isStageHoveredRef.current || hoveredIdxRef.current !== null;
 
       if (!isDraggingRef.current) {
-        if (Math.abs(velocityRef.current) > 0.5) {
+        const snapVel = 18 * (stepDeg / 40);
+        if (Math.abs(velocityRef.current) > 0.2) {
           angleRef.current += velocityRef.current * dt;
           velocityRef.current *= Math.exp(-dt * 4.5);
-          if (Math.abs(velocityRef.current) < 18) {
+          if (Math.abs(velocityRef.current) < snapVel) {
             velocityRef.current = 0;
             snapToNearest();
           }
@@ -272,11 +283,13 @@ const FeaturedWork = ({ onPlayVideo }) => {
         if (!el) continue;
 
         const targetHover = hoveredIdxRef.current === i ? 1 : 0;
-        hoverMixRef.current[i] +=
-          (targetHover - hoverMixRef.current[i]) * Math.min(1, dt * 8.5);
+        const prevHover = hoverMixRef.current[i] ?? 0;
+        hoverMixRef.current[i] =
+          prevHover + (targetHover - prevHover) * Math.min(1, dt * 8.5);
         const hMix = hoverMixRef.current[i];
 
-        const relDeg = wrapDeg(i * stepDeg - normalized);
+        const relSlots = wrapDeg(i * stepDeg - normalized) / stepDeg;
+        const relDeg = relSlots * VISUAL_SLOT_DEG;
         const absDeg = Math.abs(relDeg);
 
         // Only front card and immediate left/right peeking side cards are visible (matches Filmnotec reference)
@@ -380,7 +393,8 @@ const FeaturedWork = ({ onPlayVideo }) => {
       }
     }
 
-    const degPerPx = 180 / Math.PI / Math.max(240, radiusXRef.current);
+    const degPerPx =
+      (stepDeg / 40) * (180 / Math.PI / Math.max(240, radiusXRef.current));
     const deltaDeg = -dx * degPerPx;
     angleRef.current += deltaDeg;
 
@@ -405,11 +419,13 @@ const FeaturedWork = ({ onPlayVideo }) => {
 
     if (dragMovedRef.current) {
       const idleMs = performance.now() - dragLastTimeRef.current;
-      if (idleMs > 90 || Math.abs(velocityRef.current) < 18) {
+      const snapVel = 18 * (stepDeg / 40);
+      const maxVel = 260 * (stepDeg / 40);
+      if (idleMs > 90 || Math.abs(velocityRef.current) < snapVel) {
         velocityRef.current = 0;
         snapToNearest();
       } else {
-        velocityRef.current = Math.max(-260, Math.min(260, velocityRef.current));
+        velocityRef.current = Math.max(-maxVel, Math.min(maxVel, velocityRef.current));
       }
       resumeAutoAtRef.current = performance.now() + 2400;
     }
@@ -433,7 +449,7 @@ const FeaturedWork = ({ onPlayVideo }) => {
     <section
       ref={sectionRef}
       id="featured"
-      className="relative py-12 tablet:py-16 overflow-hidden rounded-3xl bg-gradient-to-b from-[#050508]/55 via-[#040407]/75 to-[#030305]/92"
+      className="relative py-12 tablet:py-16 overflow-hidden rounded-3xl bg-gradient-to-b from-[#0c090a]/20 via-[#090708]/42 to-[#060506]/74"
     >
       {/* Barrel-Curved 35mm SVG Clip Path */}
       <svg width="0" height="0" className="absolute" aria-hidden="true">

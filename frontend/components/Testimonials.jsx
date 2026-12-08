@@ -67,7 +67,7 @@ const Testimonials = () => {
                 <article
                   key={`${item.author}-${idx}`}
                   aria-hidden={idx >= testimonials.length}
-                  className="relative w-[82vw] max-w-[360px] tablet:w-[400px] tablet:max-w-none shrink-0 rounded-2xl bg-[#131318]/82 border border-white/15 p-7 tablet:p-8 flex flex-col justify-between overflow-hidden shadow-[0_16px_45px_rgba(0,0,0,0.4)]"
+                  className="relative w-[82vw] max-w-[360px] tablet:w-[400px] tablet:max-w-none shrink-0 rounded-2xl bg-[#131011]/76 backdrop-blur-sm border border-[#f6f2ec]/15 p-7 tablet:p-8 flex flex-col justify-between overflow-hidden shadow-[0_16px_45px_rgba(0,0,0,0.42)]"
                 >
                   <span className="pointer-events-none select-none absolute -top-5 right-6 font-serif text-[6.5rem] leading-none text-white/[0.05]">
                     &ldquo;

@@ -7,7 +7,7 @@ import {
 
 const Footer = () => {
   return (
-    <footer className="w-full bg-[#09090d]/88 border-t border-white/10 text-white/60">
+    <footer className="relative z-10 w-full bg-[#0b090a]/76 backdrop-blur-xl border-t border-[#f6f2ec]/10 text-white/60">
       <div className="max-w-7xl mx-auto px-5 tablet:px-8 laptop:px-14 py-12 tablet:py-16">
         <div className="flex flex-col tablet:flex-row items-start tablet:items-center justify-between gap-8 pb-10 border-b border-white/10">
           <div>

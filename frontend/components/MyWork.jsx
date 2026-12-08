@@ -5,12 +5,21 @@ import Link from 'next/link';
 import { videoData } from '@/data/dataContext';
 import { FiArrowRight, FiPlay } from 'react-icons/fi';
 
-const categories = ['All', 'Short Film', 'Music Video', 'Promo', 'Special'];
+const categories = [
+  'All',
+  'Short Film',
+  'Music Video',
+  'Promo',
+  'Shorts',
+  'Special',
+];
 
 const CardThumb = ({ vid }) => {
   const [thumbFailed, setThumbFailed] = useState(false);
   const [ytSrc, setYtSrc] = useState(
-    `https://img.youtube.com/vi/${vid.embededCode}/hqdefault.jpg`
+    vid.isShort
+      ? `https://i.ytimg.com/vi/${vid.embededCode}/oar2.jpg`
+      : `https://img.youtube.com/vi/${vid.embededCode}/maxresdefault.jpg`
   );
 
   if (vid.driveId) {
@@ -39,9 +48,15 @@ const CardThumb = ({ vid }) => {
     <img
       src={ytSrc}
       alt={vid.title}
-      onError={() =>
-        setYtSrc(`https://img.youtube.com/vi/${vid.embededCode}/0.jpg`)
-      }
+      onError={() => {
+        if (ytSrc.includes('oar2')) {
+          setYtSrc(`https://i.ytimg.com/vi/${vid.embededCode}/hq2.jpg`);
+        } else if (ytSrc.includes('maxresdefault')) {
+          setYtSrc(`https://img.youtube.com/vi/${vid.embededCode}/hqdefault.jpg`);
+        } else if (ytSrc.includes('hqdefault') || ytSrc.includes('hq2')) {
+          setYtSrc(`https://img.youtube.com/vi/${vid.embededCode}/0.jpg`);
+        }
+      }}
       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
     />
   );
@@ -118,7 +133,7 @@ const MyWork = ({ onPlayVideo }) => {
                 key={vid.embededCode}
                 data-testid="overlay"
                 onClick={() => onPlayVideo && onPlayVideo(vid)}
-                className="group relative overflow-hidden rounded-md bg-[#131318] border border-white/15 hover:border-white/30 transition-colors cursor-pointer shadow-[0_16px_40px_rgba(0,0,0,0.4)]"
+                className="group relative overflow-hidden rounded-md bg-[#131011]/78 backdrop-blur-sm border border-[#f6f2ec]/15 hover:border-[#e6bfa3]/40 transition-colors cursor-pointer shadow-[0_16px_40px_rgba(0,0,0,0.42)]"
               >
                 <div className="relative aspect-video overflow-hidden bg-black">
                   <CardThumb vid={vid} />
