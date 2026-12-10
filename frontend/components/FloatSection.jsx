@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { registerShrink } from '@/lib/scrollShrink';
 
-// Lightweight sharp-edged Liquid Glass architectural frame scaled across Mobile, iPad, Laptop & Desktop
+// GPU-isolated sharp-edged Liquid Glass architectural frame (contain: layout style prevents external reflows)
 const FloatSection = ({ children, className = '' }) => {
   const outerRef = useRef(null);
   const innerRef = useRef(null);
@@ -13,9 +13,16 @@ const FloatSection = ({ children, className = '' }) => {
   return (
     <div
       ref={outerRef}
+      style={{ contain: 'layout style' }}
       className="relative px-2.5 min-[390px]:px-3.5 tablet:px-5 md:px-7 laptop:px-9 desktop:px-10 my-4 min-[390px]:my-5 tablet:my-7 md:my-9 laptop:my-11 desktop:my-14"
     >
-      <div ref={innerRef}>
+      <div
+        ref={innerRef}
+        style={{
+          willChange: 'transform',
+          transform: 'translate3d(0, 0, 0) scale(1)',
+        }}
+      >
         <div
           className={`liquid-glass-panel group relative mx-auto max-w-[84rem] rounded-none transition-colors duration-300 overflow-hidden ${className}`}
         >

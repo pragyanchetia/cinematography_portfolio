@@ -20,6 +20,26 @@ export const videoData = [
     role: 'Director & Cinematographer',
   },
   {
+    embededCode: '9YWomd-dLzQ',
+    embedSi: '1VjR5P1-lNbRJ-Me',
+    title: 'Amikki Lukitei',
+    description:
+      'Mising music video featuring Dikxa Gogoi, Agam Pegu, Nivash Pegu & Pahari Bori (NPD Axom).',
+    category: 'Music Video',
+    year: '2025',
+    role: 'Cinematographer & Editor',
+  },
+  {
+    embededCode: 'iWDD8ja6vcA',
+    embedSi: 'yB_v4k4FfG3gGkL7',
+    title: 'Roi Asu — Official Teaser',
+    description:
+      'Official teaser cut for the Assamese narrative short film Roi Asu featuring Chatrapati, Twinkle, Bhaskar & Prem.',
+    category: 'Promo',
+    year: '2025',
+    role: 'Cinematographer & Editor',
+  },
+  {
     embededCode: 'qufJX3vNWog',
     embedSi: 'Xk5QzwtqgfpmBb3F',
     title: 'As The Sun Sleeps Away',

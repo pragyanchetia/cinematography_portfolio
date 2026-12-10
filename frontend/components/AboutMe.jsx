@@ -1,6 +1,10 @@
 'use client';
 
-import { BiLogoInstagram, BiLogoYoutube } from 'react-icons/bi';
+import {
+  BiLogoInstagram,
+  BiLogoLinkedin,
+  BiLogoYoutube,
+} from 'react-icons/bi';
 
 const AboutMe = () => {
   return (
@@ -34,38 +38,55 @@ const AboutMe = () => {
                   </span>
                 </h2>
 
-                <p className="mt-3.5 md:mt-4 laptop:mt-5 max-w-[31rem] font-serif text-[14px] min-[390px]:text-[14.5px] md:text-[15px] laptop:text-[16px] desktop:text-[16.5px] text-white/80 leading-relaxed tracking-[0.01em]">
-                  Based in Assam, I shoot and edit narrative short films, music
-                  videos, and live event aftermovies. I love being hands-on
-                  through the entire process, from framing shots on location to
-                  shaping the pacing, sound, and mood in the final cut.
+                <p className="mt-3.5 md:mt-4 laptop:mt-5 max-w-[32rem] font-serif text-[14px] min-[390px]:text-[14.5px] md:text-[15px] laptop:text-[15.5px] desktop:text-[16px] text-white/80 leading-relaxed tracking-[0.01em]">
+                  Based in Assam, I&apos;m an aspiring filmmaker and editor,
+                  currently pursuing my studies in Mass Communication and
+                  Journalism at Tezpur University. I enjoy telling stories
+                  through visuals, whether it&apos;s a short film, a music
+                  video, or an aftermovie capturing the energy of a live event.
                 </p>
 
-                <p className="mt-2.5 md:mt-3 max-w-[31rem] font-serif text-[14px] min-[390px]:text-[14.5px] md:text-[15px] laptop:text-[16px] desktop:text-[16.5px] text-white/65 leading-relaxed tracking-[0.01em]">
-                  Every project is a chance to capture real energy and turn it
-                  into a visual piece people remember.
+                <p className="mt-2.5 md:mt-3 max-w-[32rem] font-serif text-[14px] min-[390px]:text-[14.5px] md:text-[15px] laptop:text-[15.5px] desktop:text-[16px] text-white/75 leading-relaxed tracking-[0.01em]">
+                  I love being involved in every stage of the process, from
+                  getting behind the camera and finding the right frames to
+                  editing, working with sound, and bringing the final story
+                  together.
+                </p>
+
+                <p className="mt-2.5 md:mt-3 max-w-[32rem] font-serif text-[14px] min-[390px]:text-[14.5px] md:text-[15px] laptop:text-[15.5px] desktop:text-[16px] text-white/65 leading-relaxed tracking-[0.01em]">
+                  For me, filmmaking is about capturing moments, emotions, and
+                  experiences in a way that feels real and stays with people.
                 </p>
               </div>
 
-              {/* Sharp Liquid Glass Social Icons (YouTube & Instagram) */}
-              <div className="mt-5 md:mt-6 laptop:mt-7 pt-4 md:pt-5 border-t border-white/15 max-w-[31rem] flex items-center gap-2.5">
+              {/* Sharp Liquid Glass Social Icons (Instagram, LinkedIn & YouTube) */}
+              <div className="mt-5 md:mt-6 laptop:mt-7 pt-4 md:pt-5 border-t border-white/15 max-w-[32rem] flex items-center gap-2.5">
                 <a
-                  href="https://www.youtube.com/@FreakyFrames."
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="YouTube"
-                  className="liquid-glass-btn flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-none text-white/80 hover:bg-white hover:text-[#111114] transition"
-                >
-                  <BiLogoYoutube className="w-4 h-4" />
-                </a>
-                <a
-                  href="https://www.instagram.com/freakyframes.cine"
+                  href="https://www.instagram.com/chawdangchinmoy?knvt=a3FqdXVwNHYwdzlm"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Instagram"
                   className="liquid-glass-btn flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-none text-white/80 hover:bg-white hover:text-[#111114] transition"
                 >
                   <BiLogoInstagram className="w-4 h-4" />
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/chinmoygogoi?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                  className="liquid-glass-btn flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-none text-white/80 hover:bg-white hover:text-[#111114] transition"
+                >
+                  <BiLogoLinkedin className="w-4 h-4" />
+                </a>
+                <a
+                  href="https://www.youtube.com/@Saruwachiga"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="YouTube"
+                  className="liquid-glass-btn flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-none text-white/80 hover:bg-white hover:text-[#111114] transition"
+                >
+                  <BiLogoYoutube className="w-4 h-4" />
                 </a>
               </div>
             </div>
@@ -90,7 +111,7 @@ const AboutMe = () => {
                   src="/assets/5.png"
                   alt="Chawdang Chinmoy filming with cinema gimbal rig"
                   draggable={false}
-                  className="block h-[290px] min-[390px]:h-[335px] tablet:h-[375px] md:h-[395px] laptop:h-[480px] desktop:h-[530px] w-auto max-w-full laptop:max-w-none object-contain object-bottom brightness-[0.95] contrast-[1.04] saturate-[0.96]"
+                  className="block h-[290px] min-[390px]:h-[335px] tablet:h-[375px] md:h-[420px] laptop:h-[500px] desktop:h-[545px] w-auto max-w-full laptop:max-w-none object-contain object-bottom"
                 />
               </div>
             </div>

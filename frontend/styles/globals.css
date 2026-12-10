@@ -31,8 +31,11 @@
 }
 
 /* ==========================================================================
-   GPU-FAST LIQUID GLASS SYSTEM (Sharp Beveled Edges, Zero SVG Filter Lag,
-   Zero Nested Backdrop-Blur Passes)
+   ULTRA-FAST GPU LIQUID GLASS SYSTEM
+   - Large scrolling section panels use pure GPU-composited translucent glass
+     gradients + dual-corner Fresnel specular bevels (zero per-frame backdrop-filter
+     readback over the live background <video> when sections scale during scroll!).
+   - Fixed small Navbar retains hardware backdrop-filter for crisp text blurring.
    ========================================================================== */
 
 .liquid-glass-panel {
@@ -40,18 +43,16 @@
   border-radius: 0;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.09) 0%,
-    rgba(22, 17, 19, 0.42) 38%,
-    rgba(13, 10, 11, 0.54) 100%
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(19, 15, 18, 0.74) 36%,
+    rgba(10, 8, 11, 0.85) 100%
   );
   border: 1px solid rgba(246, 242, 236, 0.2);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
   box-shadow:
     inset 1px 1px 0 0 rgba(255, 255, 255, 0.32),
     inset -1px -1px 0 0 rgba(230, 191, 163, 0.18),
-    inset 0 1px 22px 0 rgba(255, 255, 255, 0.05),
-    0 22px 60px rgba(0, 0, 0, 0.52);
+    inset 0 1px 20px 0 rgba(255, 255, 255, 0.045),
+    0 16px 38px rgba(0, 0, 0, 0.5);
 }
 
 .liquid-glass-panel:hover {
@@ -63,44 +64,42 @@
   background: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.11) 0%,
-    rgba(20, 15, 17, 0.5) 45%,
-    rgba(13, 10, 11, 0.62) 100%
+    rgba(20, 15, 17, 0.58) 45%,
+    rgba(13, 10, 11, 0.7) 100%
   );
   border: 1px solid rgba(246, 242, 236, 0.22);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   box-shadow:
     inset 1px 1px 0 0 rgba(255, 255, 255, 0.34),
     inset -1px -1px 0 0 rgba(230, 191, 163, 0.18),
-    0 16px 42px rgba(0, 0, 0, 0.5);
+    0 12px 32px rgba(0, 0, 0, 0.48);
 }
 
 .liquid-glass-nav-scrolled {
   background: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.12) 0%,
-    rgba(18, 13, 15, 0.68) 45%,
-    rgba(12, 9, 10, 0.78) 100%
+    rgba(18, 13, 15, 0.74) 45%,
+    rgba(12, 9, 10, 0.84) 100%
   );
   border-color: rgba(246, 242, 236, 0.26);
 }
 
-/* Inner cards & buttons use pure translucent specular glass bevels without
-   nested backdrop-filter passes so scrolling stays locked at 60/120fps */
 .liquid-glass-card {
   position: relative;
   border-radius: 0;
   background: linear-gradient(
     140deg,
-    rgba(255, 255, 255, 0.085) 0%,
-    rgba(22, 17, 19, 0.62) 42%,
-    rgba(14, 11, 12, 0.76) 100%
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(22, 17, 19, 0.68) 42%,
+    rgba(13, 10, 12, 0.82) 100%
   );
   border: 1px solid rgba(246, 242, 236, 0.18);
   box-shadow:
     inset 1px 1px 0 0 rgba(255, 255, 255, 0.26),
     inset -1px -1px 0 0 rgba(230, 191, 163, 0.14),
-    0 14px 36px rgba(0, 0, 0, 0.42);
+    0 10px 26px rgba(0, 0, 0, 0.4);
 }
 
 .liquid-glass-card:hover {
@@ -124,12 +123,10 @@
   border-radius: 0;
   background: linear-gradient(
     180deg,
-    rgba(20, 15, 17, 0.56) 0%,
-    rgba(11, 9, 10, 0.78) 100%
+    rgba(18, 14, 16, 0.82) 0%,
+    rgba(9, 7, 9, 0.92) 100%
   );
   border-top: 1px solid rgba(246, 242, 236, 0.18);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
   box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
 }
 

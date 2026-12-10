@@ -1,7 +1,7 @@
-// Minimal, zero-reflow scroll scale effect:
-// - Coming up from the bottom: rises smoothly from small (0.93) to full size (1.0).
-// - Going up past the top: shrinks smoothly from full size (1.0) to small (0.92) in the middle.
-// - Reverses naturally when scrolling back up. Zero layout reads during scroll.
+// Pre-promoted GPU compositor scroll engine (zero mid-scroll layer creation/destruction hitches):
+// - Every section stays on its GPU layer ('translate3d(0, 0, 0) scale(1)') instead of toggling transform = ''.
+// - Coming up from bottom: rises smoothly from small (0.935) to full size (1.0).
+// - Going up out the top: shrinks smoothly from full size (1.0) to small (0.925) toward center ('50% 50%').
 
 const items = new Set();
 let rafId = null;
@@ -29,34 +29,40 @@ function apply() {
   items.forEach((it) => {
     const s = it.inner.style;
 
-    // 1. Hero section: starts at full size and shrinks subtly toward center as you scroll down
+    // 1. Hero section: shrinks subtly toward center ('50% 50%') as you scroll down
     if (it.isHero) {
       const t = clamp(y / (vh * 0.9), 0, 1);
-      const step = Math.round(t * 100);
+      const step = Math.round(t * 80);
       if (it.last === step) return;
       it.last = step;
 
-      if (step === 0) {
-        s.transform = '';
-        return;
-      }
       const scale = 1 - t * 0.085;
-      s.transformOrigin = '50% 50%';
       s.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(3)})`;
       return;
     }
 
+    // Skip offscreen sections well below or well above the viewport
+    if (y + vh < it.top - 40) {
+      if (it.last !== -1) {
+        it.last = -1;
+        s.transform = 'translate3d(0, 22px, 0) scale(0.935)';
+      }
+      return;
+    }
+    if (y > it.top + it.h + 40) {
+      if (it.last !== 999) return;
+    }
+
     // 2. Coming up from the bottom of the viewport: small -> large
-    const enterT = clamp((y + vh - it.top) / (vh * 0.42), 0, 1);
+    const enterT = clamp((y + vh - it.top) / (vh * 0.4), 0, 1);
     if (enterT < 1) {
-      const step = Math.round(enterT * 100);
+      const step = Math.round(enterT * 80);
       if (it.last === step) return;
       it.last = step;
 
       const ease = 1 - (1 - enterT) * (1 - enterT);
-      const scale = 0.93 + 0.07 * ease;
-      const riseY = (1 - ease) * 26;
-      s.transformOrigin = '50% 50%';
+      const scale = 0.935 + 0.065 * ease;
+      const riseY = (1 - ease) * 22;
       s.transform = `translate3d(0, ${riseY.toFixed(1)}px, 0) scale(${scale.toFixed(
         3
       )})`;
@@ -66,20 +72,19 @@ function apply() {
     // 3. Going up out the top of the viewport: large -> small
     const exitT = clamp((y - it.top) / Math.max(it.h, vh * 0.8), 0, 1);
     if (exitT > 0) {
-      const step = 200 + Math.round(exitT * 100);
+      const step = 200 + Math.round(exitT * 80);
       if (it.last === step) return;
       it.last = step;
 
-      const scale = 1 - exitT * 0.08;
-      s.transformOrigin = '50% 50%';
+      const scale = 1 - exitT * 0.075;
       s.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(3)})`;
       return;
     }
 
-    // 4. Centered in view: clean resting state (zero transform)
+    // 4. Resting in view: keep GPU layer warm at identity matrix (prevents layer demotion/promotion stutter!)
     if (it.last !== 100) {
       it.last = 100;
-      s.transform = '';
+      s.transform = 'translate3d(0, 0, 0) scale(1)';
     }
   });
 }
@@ -123,6 +128,9 @@ export function registerShrink(outer, inner, options = {}) {
     return () => {};
   }
 
+  inner.style.transformOrigin = '50% 50%';
+  inner.style.willChange = 'transform';
+
   const it = {
     outer,
     inner,
@@ -141,6 +149,7 @@ export function registerShrink(outer, inner, options = {}) {
     items.delete(it);
     if (ro) ro.unobserve(outer);
     inner.style.transform = '';
+    inner.style.willChange = '';
     if (items.size === 0) stop();
   };
 }

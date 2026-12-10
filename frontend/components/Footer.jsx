@@ -1,5 +1,9 @@
 import Link from 'next/link';
-import { BiLogoInstagram, BiLogoYoutube } from 'react-icons/bi';
+import {
+  BiLogoInstagram,
+  BiLogoLinkedin,
+  BiLogoYoutube,
+} from 'react-icons/bi';
 
 const Footer = () => {
   return (
@@ -35,22 +39,31 @@ const Footer = () => {
 
           <div className="flex items-center gap-2.5">
             <a
-              href="https://www.youtube.com/@FreakyFrames."
-              target="_blank"
-              rel="noreferrer"
-              aria-label="YouTube"
-              className="liquid-glass-btn flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-none text-white/80 hover:bg-white hover:text-[#111114] transition"
-            >
-              <BiLogoYoutube className="w-4 h-4" />
-            </a>
-            <a
-              href="https://www.instagram.com/freakyframes.cine"
+              href="https://www.instagram.com/chawdangchinmoy?knvt=a3FqdXVwNHYwdzlm"
               target="_blank"
               rel="noreferrer"
               aria-label="Instagram"
               className="liquid-glass-btn flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-none text-white/80 hover:bg-white hover:text-[#111114] transition"
             >
               <BiLogoInstagram className="w-4 h-4" />
+            </a>
+            <a
+              href="https://www.linkedin.com/in/chinmoygogoi?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              className="liquid-glass-btn flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-none text-white/80 hover:bg-white hover:text-[#111114] transition"
+            >
+              <BiLogoLinkedin className="w-4 h-4" />
+            </a>
+            <a
+              href="https://www.youtube.com/@Saruwachiga"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="YouTube"
+              className="liquid-glass-btn flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-none text-white/80 hover:bg-white hover:text-[#111114] transition"
+            >
+              <BiLogoYoutube className="w-4 h-4" />
             </a>
           </div>
         </div>

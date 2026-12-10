@@ -21,7 +21,7 @@ const Hero = () => {
     []
   );
 
-  // Start from 6s and only decode hero video while visible & modal closed
+  // Start from 6s and pause Hero video once scrolled mostly out of view so GPU focuses on lower sections
   useEffect(() => {
     const video = videoRef.current;
     const section = sectionRef.current;
@@ -60,7 +60,7 @@ const Hero = () => {
         isInViewRef.current = entry.isIntersecting;
         syncPlayback();
       },
-      { threshold: 0.02 }
+      { threshold: 0.16 }
     );
     io.observe(section);
 
@@ -117,15 +117,16 @@ const Hero = () => {
     >
       <div className="relative z-10 w-full max-w-[90rem] mx-auto px-2.5 min-[390px]:px-3.5 tablet:px-5 md:px-6 laptop:px-8">
         <div ref={outerRef} className="relative w-full">
-          <div ref={frameRef} className="relative w-full">
-            {/* Warm evening ambient halo */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-3 tablet:-inset-5 laptop:-inset-6 bg-[radial-gradient(ellipse_at_center,rgba(230,191,163,0.16),transparent_70%)]"
-            />
-
+          <div
+            ref={frameRef}
+            style={{
+              willChange: 'transform',
+              transform: 'translate3d(0, 0, 0) scale(1)',
+            }}
+            className="relative w-full"
+          >
             {/* Sharp-edged Cinema Frame proportioned for Mobile -> iPad -> Laptop -> Desktop */}
-            <div className="relative w-full min-h-[62svh] min-[390px]:min-h-[65svh] tablet:min-h-[64svh] md:min-h-[68svh] laptop:min-h-[76vh] desktop:min-h-[80vh] rounded-none overflow-hidden bg-[#0c0a0b] border border-[#f6f2ec]/20 shadow-[inset_1px_1px_0_rgba(255,255,255,0.28),inset_-1px_-1px_0_rgba(230,191,163,0.16),0_40px_110px_rgba(0,0,0,0.65)] flex flex-col justify-between px-4 min-[390px]:px-5 tablet:px-8 md:px-10 laptop:px-12 desktop:px-14 py-5 min-[390px]:py-6 tablet:py-8 md:py-9 laptop:py-10 desktop:py-11">
+            <div className="relative w-full min-h-[62svh] min-[390px]:min-h-[65svh] tablet:min-h-[64svh] md:min-h-[68svh] laptop:min-h-[76vh] desktop:min-h-[80vh] rounded-none overflow-hidden bg-[#0c0a0b] border border-[#f6f2ec]/20 shadow-[inset_1px_1px_0_rgba(255,255,255,0.28),inset_-1px_-1px_0_rgba(230,191,163,0.16),0_20px_52px_rgba(0,0,0,0.62)] flex flex-col justify-between px-4 min-[390px]:px-5 tablet:px-8 md:px-10 laptop:px-12 desktop:px-14 py-5 min-[390px]:py-6 tablet:py-8 md:py-9 laptop:py-10 desktop:py-11">
               {/* Native Hardware-Accelerated Hero Video */}
               <div
                 aria-hidden="true"
@@ -144,14 +145,25 @@ const Hero = () => {
                   className="h-full w-full object-cover"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-r from-[#09090d]/68 via-[#09090d]/24 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#09090d]/58 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#070609]/76 via-[#070609]/30 to-transparent" />
+                {/* Deep Lower Shadowy Cinema Shelf rising beneath the Hero title & lower frame */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#040305]/94 via-[#060508]/58 to-transparent" />
               </div>
 
-              {/* Editorial Didone Typography scaled seamlessly from 320px Mobile -> iPad -> Laptop -> Desktop */}
+              {/* Editorial Didone Typography with Lower Shadowy Highlighting */}
               <div className="relative z-10 my-auto py-6 tablet:py-8 laptop:py-10 flex items-center">
-                <div className="max-w-4xl w-full">
-                  <h1 className="font-serif italic font-normal leading-[0.94] tracking-[-0.01em] text-[2.2rem] min-[375px]:text-[2.55rem] min-[430px]:text-[2.85rem] tablet:text-[3.5rem] md:text-[4.15rem] laptop:text-[5rem] desktop:text-[6.1rem] drop-shadow-[0_6px_28px_rgba(0,0,0,0.72)]">
+                <div className="relative max-w-4xl w-full">
+                  {/* Concentrated lower shadowy highlight aura cradling the bottom of the Hero title */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      background:
+                        'radial-gradient(ellipse 92% 72% at 32% 76%, rgba(4, 3, 6, 0.86) 0%, rgba(7, 5, 9, 0.54) 48%, transparent 82%)',
+                    }}
+                    className="pointer-events-none absolute -inset-x-6 -bottom-8 top-6 -z-10"
+                  />
+
+                  <h1 className="font-serif italic font-normal leading-[0.94] tracking-[-0.01em] text-[2.2rem] min-[375px]:text-[2.55rem] min-[430px]:text-[2.85rem] tablet:text-[3.5rem] md:text-[4.15rem] laptop:text-[5rem] desktop:text-[6.1rem] drop-shadow-[0_10px_28px_rgba(0,0,0,0.92)]">
                     <span
                       style={{ animationDelay: '120ms' }}
                       className="hero-morph-ltr text-[#f6f2ec]"
@@ -166,16 +178,23 @@ const Hero = () => {
                     </span>
                   </h1>
 
-                  <div className="mt-3 tablet:mt-4 laptop:mt-5">
+                  {/* Subtle Lower Shadowy Highlight Rule directly beneath the Hero Title */}
+                  <div
+                    aria-hidden="true"
+                    style={{ animationDelay: '660ms' }}
+                    className="hero-rule-draw mt-2.5 tablet:mt-3.5 max-w-xs tablet:max-w-md h-[1px] bg-gradient-to-r from-[#e6bfa3]/60 via-[#f6f2ec]/22 to-transparent shadow-[0_4px_18px_rgba(0,0,0,0.95),0_1px_12px_rgba(230,191,163,0.28)]"
+                  />
+
+                  <div className="mt-3 tablet:mt-4">
                     <p
                       style={{ animationDelay: '780ms' }}
-                      className="hero-morph-ltr font-serif not-italic font-normal uppercase text-[9.5px] min-[375px]:text-[10.5px] tablet:text-xs md:text-[13px] laptop:text-sm desktop:text-base tracking-[0.14em] tablet:tracking-[0.18em] laptop:tracking-[0.2em] text-[#e6bfa3]/90 drop-shadow-[0_2px_16px_rgba(0,0,0,0.75)]"
+                      className="hero-morph-ltr font-serif not-italic font-normal uppercase text-[9.5px] min-[375px]:text-[10.5px] tablet:text-xs md:text-[13px] laptop:text-sm desktop:text-base tracking-[0.14em] tablet:tracking-[0.18em] laptop:tracking-[0.2em] text-[#e6bfa3]/95 drop-shadow-[0_4px_18px_rgba(0,0,0,0.95)]"
                     >
                       Enthusiast Filmmaker • Visuals &amp; Films
                     </p>
                     <p
                       style={{ animationDelay: '1020ms' }}
-                      className="hero-morph-ltr mt-1 max-w-[17rem] min-[390px]:max-w-xs tablet:max-w-md laptop:max-w-lg font-serif not-italic font-normal text-xs min-[375px]:text-[13.5px] tablet:text-[15px] laptop:text-base desktop:text-lg leading-snug text-[#f4f0ea]/85 drop-shadow-[0_2px_16px_rgba(0,0,0,0.75)]"
+                      className="hero-morph-ltr mt-1 max-w-[17rem] min-[390px]:max-w-xs tablet:max-w-md laptop:max-w-lg font-serif not-italic font-normal text-xs min-[375px]:text-[13.5px] tablet:text-[15px] laptop:text-base desktop:text-lg leading-snug text-[#f4f0ea]/90 drop-shadow-[0_4px_18px_rgba(0,0,0,0.95)]"
                     >
                       Crafting visual stories and cinema that speak beyond words.
                     </p>
@@ -192,7 +211,7 @@ const Hero = () => {
                   <a
                     href="#featured"
                     onClick={handleExploreClick}
-                    className="group inline-flex items-center gap-2.5 tablet:gap-3 rounded-none bg-[#f6f2ec] text-[#111114] hover:bg-[#e6bfa3] pl-4 tablet:pl-5 pr-1.5 tablet:pr-2 py-1.5 tablet:py-2 text-[10px] tablet:text-[11px] laptop:text-xs font-semibold tracking-[0.15em] tablet:tracking-[0.16em] uppercase transition-all duration-300 shadow-[0_12px_32px_rgba(0,0,0,0.48)] hover:-translate-y-0.5"
+                    className="group inline-flex items-center gap-2.5 tablet:gap-3 rounded-none bg-[#f6f2ec] text-[#111114] hover:bg-[#e6bfa3] pl-4 tablet:pl-5 pr-1.5 tablet:pr-2 py-1.5 tablet:py-2 text-[10px] tablet:text-[11px] laptop:text-xs font-semibold tracking-[0.15em] tablet:tracking-[0.16em] uppercase transition-all duration-300 shadow-[0_12px_32px_rgba(0,0,0,0.55)] hover:-translate-y-0.5"
                   >
                     <span>Explore</span>
                     <span className="flex h-6 w-6 tablet:h-7 tablet:w-7 items-center justify-center rounded-none bg-[#111114] text-[#f6f2ec] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5">

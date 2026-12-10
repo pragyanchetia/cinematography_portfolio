@@ -233,9 +233,15 @@ const FeaturedWork = ({ onPlayVideo }) => {
   useEffect(() => {
     let rafId = null;
     let isVisible = true;
+    let scrollingUntil = 0;
     let lastTime = performance.now();
     // Smooth continuous film-reel velocity (~0.175 frames/sec -> ~5.7s per frame, never stops on any card)
     const AUTO_SLOTS_PER_SEC = 0.175;
+
+    // Yield 100% of frame budget to vertical page scrolling while user is actively scrolling
+    const onPageScroll = () => {
+      scrollingUntil = performance.now() + 100;
+    };
 
     const updateGeometry = () => {
       if (!stageRef.current) return;
@@ -274,6 +280,12 @@ const FeaturedWork = ({ onPlayVideo }) => {
 
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
+
+      // Skip 3D card DOM mutations during active vertical page scroll frames so scrolling never drops a frame
+      if (now < scrollingUntil && !isDraggingRef.current) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
 
       const anyHovered =
         isStageHoveredRef.current || hoveredIdxRef.current !== null;
@@ -387,6 +399,7 @@ const FeaturedWork = ({ onPlayVideo }) => {
     }
 
     updateGeometry();
+    window.addEventListener('scroll', onPageScroll, { passive: true });
     window.addEventListener('resize', updateGeometry, { passive: true });
     const stageRo =
       typeof ResizeObserver !== 'undefined' && stageRef.current
@@ -396,6 +409,7 @@ const FeaturedWork = ({ onPlayVideo }) => {
     rafId = requestAnimationFrame(tick);
 
     return () => {
+      window.removeEventListener('scroll', onPageScroll);
       window.removeEventListener('resize', updateGeometry);
       if (stageRo) stageRo.disconnect();
       if (observer) observer.disconnect();
@@ -592,8 +606,8 @@ const FeaturedWork = ({ onPlayVideo }) => {
                       }}
                       className="group absolute top-2 tablet:top-3 w-[390px] cursor-pointer"
                     >
-                      {/* 35mm Film Frame */}
-                      <div className="relative w-full aspect-[16/10.2] rounded-none overflow-hidden bg-[#0b0b0f] border border-white/[0.14] shadow-[0_26px_74px_rgba(0,0,0,0.92)]">
+                      {/* 35mm Film Frame (lightweight border instead of heavy 74px blur shadow on 3D-rotated quads) */}
+                      <div className="relative w-full aspect-[16/10.2] rounded-none overflow-hidden bg-[#0b0b0f] border border-white/[0.16]">
                         {/* Top & Bottom 35mm Celluloid Film Strip Borders + Sprocket Perforations */}
                         <div
                           aria-hidden="true"
@@ -664,7 +678,6 @@ const FeaturedWork = ({ onPlayVideo }) => {
                         <div className="w-full aspect-[16/10.2] rounded-none origin-center -scale-y-100 opacity-75 overflow-hidden bg-[#0b0b0f] relative">
                           <FilmThumb vid={vid} />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent z-10" />
-                          <SprocketRow position="bottom" />
                         </div>
                       </div>
                     </div>
