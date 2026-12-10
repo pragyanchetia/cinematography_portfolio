@@ -9,22 +9,16 @@ const SPROCKET_COUNT = 13;
 const SprocketRow = ({ position = 'top' }) => (
   <div
     aria-hidden="true"
-    className={`pointer-events-none absolute inset-x-[4.5%] z-20 flex items-center justify-between ${
-      position === 'top' ? 'top-[3.8%]' : 'bottom-[3.8%]'
+    className={`pointer-events-none absolute inset-x-[4%] z-20 flex items-center justify-between ${
+      position === 'top' ? 'top-[3.6%]' : 'bottom-[3.6%]'
     }`}
   >
-    {Array.from({ length: SPROCKET_COUNT }).map((_, i) => {
-      const t = i / (SPROCKET_COUNT - 1);
-      const arch = 4 * t * (1 - t);
-      const offsetPx = position === 'top' ? -arch * 8.5 : arch * 8.5;
-      return (
-        <span
-          key={i}
-          style={{ transform: `translateY(${offsetPx.toFixed(1)}px)` }}
-          className="block w-2.5 h-3 tablet:w-3.5 tablet:h-4 laptop:w-[17px] laptop:h-[19px] rounded-[3px] bg-[#070709] shadow-[inset_0_1px_2px_rgba(255,255,255,0.16)]"
-        />
-      );
-    })}
+    {Array.from({ length: SPROCKET_COUNT }).map((_, i) => (
+      <span
+        key={i}
+        className="block w-2 h-2.5 min-[400px]:w-2.5 min-[400px]:h-3 tablet:w-3 tablet:h-3.5 laptop:w-[14px] laptop:h-[16px] rounded-none bg-[#050507] border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(255,255,255,0.14)]"
+      />
+    ))}
   </div>
 );
 
@@ -64,6 +58,14 @@ const FilmThumb = ({ vid }) => {
       src={src}
       alt={vid.title}
       draggable={false}
+      onLoad={(e) => {
+        if (
+          e.currentTarget.naturalWidth <= 120 &&
+          src.includes('maxresdefault')
+        ) {
+          setSrc(`https://img.youtube.com/vi/${vid.embededCode}/hqdefault.jpg`);
+        }
+      }}
       onError={() => {
         if (src.includes('oar2')) {
           setSrc(`https://i.ytimg.com/vi/${vid.embededCode}/hq2.jpg`);
@@ -133,11 +135,18 @@ const HoverVideoPreview = ({ vid }) => {
   );
 };
 
-const wrapDeg = (deg) => ((deg + 180) % 360 + 360) % 360 - 180;
+const wrapSlots = (diff, total) => {
+  const half = total / 2;
+  return ((((diff + half) % total) + total) % total) - half;
+};
+
+// Angular pitch per film frame around the 3D cylinder (32° -> 3-4 frames visible along the curved reel, zero overlap)
+const SLOT_DEG = 32;
+const SLOT_RAD = (SLOT_DEG * Math.PI) / 180;
+const HALF_TAN = Math.tan(SLOT_RAD / 2);
 
 const FeaturedWork = ({ onPlayVideo }) => {
   const total = videoData.length;
-  const stepDeg = 360 / total;
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoveredIdx, setHoveredIdx] = useState(null);
@@ -149,16 +158,15 @@ const FeaturedWork = ({ onPlayVideo }) => {
   const shadeRefs = useRef([]);
   const hoverTimerRef = useRef(null);
 
-  // Continuous horizontal cylindrical state (60/120fps GPU animation)
-  const angleRef = useRef(0);
+  // Continuous slot coordinate (0 .. total), wraps seamlessly with zero jumps
+  const posRef = useRef(0);
   const velocityRef = useRef(0);
-  const targetAngleRef = useRef(null);
+  const targetPosRef = useRef(null);
   const autoSpeedMixRef = useRef(1);
   const resumeAutoAtRef = useRef(0);
 
   const isStageHoveredRef = useRef(false);
   const hoveredIdxRef = useRef(null);
-  const hoverMixRef = useRef(new Array(total).fill(0));
 
   const isDraggingRef = useRef(false);
   const pointerCapturedIdRef = useRef(null);
@@ -166,7 +174,9 @@ const FeaturedWork = ({ onPlayVideo }) => {
   const dragTotalMoveRef = useRef(0);
   const dragLastTimeRef = useRef(0);
   const dragMovedRef = useRef(false);
-  const radiusXRef = useRef(460);
+
+  const cardWidthRef = useRef(390);
+  const cylinderRadiusRef = useRef(725);
   const activeIdxRef = useRef(0);
 
   useEffect(() => {
@@ -180,7 +190,7 @@ const FeaturedWork = ({ onPlayVideo }) => {
     }
     hoverTimerRef.current = setTimeout(() => {
       setPlayingPreviewIdx(hoveredIdx);
-    }, 140);
+    }, 360);
 
     return () => {
       if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
@@ -189,29 +199,34 @@ const FeaturedWork = ({ onPlayVideo }) => {
 
   const glideToIndex = useCallback(
     (index) => {
-      const desired = index * stepDeg;
-      const currentMod = ((angleRef.current % 360) + 360) % 360;
-      const diff = wrapDeg(desired - currentMod);
+      hoveredIdxRef.current = null;
+      setHoveredIdx(null);
+      setPlayingPreviewIdx(null);
+
+      const currentMod = ((posRef.current % total) + total) % total;
+      const diff = wrapSlots(index - currentMod, total);
       velocityRef.current = 0;
-      targetAngleRef.current = angleRef.current + diff;
-      resumeAutoAtRef.current = performance.now() + 2500;
+      targetPosRef.current = posRef.current + diff;
+      resumeAutoAtRef.current = performance.now() + 900;
     },
-    [stepDeg]
+    [total]
   );
 
-  const snapToNearest = useCallback(() => {
-    const nearestSlot = Math.round(angleRef.current / stepDeg);
-    targetAngleRef.current = nearestSlot * stepDeg;
-    resumeAutoAtRef.current = performance.now() + 2200;
-  }, [stepDeg]);
-
   const handlePrev = () => {
-    const nextIdx = (activeIdxRef.current - 1 + total) % total;
+    const base =
+      targetPosRef.current !== null
+        ? Math.round(targetPosRef.current)
+        : Math.round(posRef.current);
+    const nextIdx = (((base - 1) % total) + total) % total;
     glideToIndex(nextIdx);
   };
 
   const handleNext = () => {
-    const nextIdx = (activeIdxRef.current + 1) % total;
+    const base =
+      targetPosRef.current !== null
+        ? Math.round(targetPosRef.current)
+        : Math.round(posRef.current);
+    const nextIdx = (((base + 1) % total) + total) % total;
     glideToIndex(nextIdx);
   };
 
@@ -219,14 +234,35 @@ const FeaturedWork = ({ onPlayVideo }) => {
     let rafId = null;
     let isVisible = true;
     let lastTime = performance.now();
-    let stageWidth = stageRef.current ? stageRef.current.offsetWidth : 1040;
-    const VISUAL_SLOT_DEG = 40; // Fixed 40° visual spacing so 3-card stage stays crisp at any video count
-    const AUTO_DEG_PER_SEC = stepDeg / 5.0; // Consistent 5s auto-advance per film
+    // Smooth continuous film-reel velocity (~0.175 frames/sec -> ~5.7s per frame, never stops on any card)
+    const AUTO_SLOTS_PER_SEC = 0.175;
 
-    const updateStageWidth = () => {
-      if (stageRef.current) {
-        stageWidth = stageRef.current.offsetWidth;
-        radiusXRef.current = Math.min(stageWidth * 0.4, 430);
+    const updateGeometry = () => {
+      if (!stageRef.current) return;
+      const sw = stageRef.current.offsetWidth;
+      // Responsive card width fitted cleanly across Mobile -> iPad -> Laptop -> Desktop
+      const cw =
+        sw < 480
+          ? Math.round(sw * 0.68)
+          : sw < 760
+          ? Math.round(sw * 0.5)
+          : sw < 960
+          ? Math.round(sw * 0.44)
+          : Math.min(410, Math.round(sw * 0.4));
+      const gap = sw < 480 ? 10 : sw < 860 ? 13 : 16;
+
+      cardWidthRef.current = cw;
+      // Exact tangent cylinder radius so adjacent frames sit edge-to-edge along the curved 3D reel and NEVER overlap or pop z-index
+      cylinderRadiusRef.current = (cw + gap) / (2 * HALF_TAN);
+
+      // Dynamically match stage height to card + mirror reflection so there is zero dead gap on iPad and zero clipping on mobile
+      const cardH = cw * (10.2 / 16);
+      const reflectionH = Math.round(cardH * 0.27);
+      stageRef.current.style.height = `${Math.round(cardH + reflectionH + 22)}px`;
+
+      for (let i = 0; i < total; i++) {
+        const el = cardRefs.current[i];
+        if (el) el.style.width = `${cw}px`;
       }
     };
 
@@ -243,88 +279,90 @@ const FeaturedWork = ({ onPlayVideo }) => {
         isStageHoveredRef.current || hoveredIdxRef.current !== null;
 
       if (!isDraggingRef.current) {
-        const snapVel = 18 * (stepDeg / 40);
-        if (Math.abs(velocityRef.current) > 0.2) {
-          angleRef.current += velocityRef.current * dt;
-          velocityRef.current *= Math.exp(-dt * 4.5);
-          if (Math.abs(velocityRef.current) < snapVel) {
-            velocityRef.current = 0;
-            snapToNearest();
-          }
-        } else if (targetAngleRef.current !== null) {
-          const remaining = targetAngleRef.current - angleRef.current;
-          if (Math.abs(remaining) < 0.12) {
-            angleRef.current = targetAngleRef.current;
-            targetAngleRef.current = null;
-          } else {
-            angleRef.current += remaining * Math.min(1, dt * 7.0);
-          }
+        if (Math.abs(velocityRef.current) > 0.06) {
+          posRef.current += velocityRef.current * dt;
+          velocityRef.current *= Math.exp(-dt * 3.6);
         } else {
-          const paused = anyHovered || now < resumeAutoAtRef.current;
-          const desiredSpeed = paused ? 0 : 1;
-          autoSpeedMixRef.current +=
-            (desiredSpeed - autoSpeedMixRef.current) * Math.min(1, dt * 4.5);
-          angleRef.current += AUTO_DEG_PER_SEC * autoSpeedMixRef.current * dt;
+          velocityRef.current = 0;
+          if (targetPosRef.current !== null) {
+            const remaining = targetPosRef.current - posRef.current;
+            if (Math.abs(remaining) < 0.003) {
+              posRef.current = targetPosRef.current;
+              targetPosRef.current = null;
+            } else {
+              posRef.current += remaining * (1 - Math.exp(-dt * 5.0));
+            }
+          } else {
+            const paused = anyHovered || now < resumeAutoAtRef.current;
+            const desiredSpeed = paused ? 0 : 1;
+            autoSpeedMixRef.current +=
+              (desiredSpeed - autoSpeedMixRef.current) * Math.min(1, dt * 3.2);
+            posRef.current += AUTO_SLOTS_PER_SEC * autoSpeedMixRef.current * dt;
+          }
         }
       }
 
-      const normalized = ((angleRef.current % 360) + 360) % 360;
-      const nearest =
-        ((Math.round(normalized / stepDeg) % total) + total) % total;
+      const normalized = ((posRef.current % total) + total) % total;
+      const nearest = ((Math.round(normalized) % total) + total) % total;
       if (nearest !== activeIdxRef.current) {
         activeIdxRef.current = nearest;
         setActiveIdx(nearest);
+        if (hoveredIdxRef.current !== null && hoveredIdxRef.current !== nearest) {
+          hoveredIdxRef.current = null;
+          setHoveredIdx(null);
+          setPlayingPreviewIdx(null);
+        }
       }
 
-      const radiusX = radiusXRef.current;
+      const R = cylinderRadiusRef.current;
 
       for (let i = 0; i < total; i++) {
         const el = cardRefs.current[i];
         if (!el) continue;
 
-        const targetHover = hoveredIdxRef.current === i ? 1 : 0;
-        const prevHover = hoverMixRef.current[i] ?? 0;
-        hoverMixRef.current[i] =
-          prevHover + (targetHover - prevHover) * Math.min(1, dt * 8.5);
-        const hMix = hoverMixRef.current[i];
+        const relSlots = wrapSlots(i - normalized, total);
+        const absSlots = Math.abs(relSlots);
 
-        const relSlots = wrapDeg(i * stepDeg - normalized) / stepDeg;
-        const relDeg = relSlots * VISUAL_SLOT_DEG;
-        const absDeg = Math.abs(relDeg);
-
-        // Only front card and immediate left/right peeking side cards are visible (matches Filmnotec reference)
-        if (absDeg > 68 && hMix < 0.01) {
-          el.style.opacity = '0';
-          el.style.visibility = 'hidden';
-          el.style.pointerEvents = 'none';
+        // Cull frames around the back of the film reel (beyond ±2.15 slots = ±68.8°)
+        if (absSlots > 2.15) {
+          if (el.style.visibility !== 'hidden') {
+            el.style.opacity = '0';
+            el.style.visibility = 'hidden';
+            el.style.pointerEvents = 'none';
+          }
           continue;
         }
 
-        const rad = (relDeg * Math.PI) / 180;
-        const cos = Math.max(0, Math.cos(rad));
-        const sin = Math.sin(rad);
+        // Exact 3D cylindrical reel coordinates: frames curve smoothly backward along the cylinder without ever overlapping
+        const phiDeg = relSlots * SLOT_DEG;
+        const phiRad = (phiDeg * Math.PI) / 180;
+        const sinPhi = Math.sin(phiRad);
+        const cosPhi = Math.cos(phiRad);
 
-        const x = sin * radiusX;
-        const rotY = -sin * 46 * (1 - 0.35 * hMix);
-        const baseScale = 0.64 + 0.36 * Math.pow(cos, 1.35);
-        const scale = baseScale + 0.045 * hMix;
+        const x = R * sinPhi;
+        const z = R * (cosPhi - 1); // 0px at center, curves smoothly back into -Z depth on left & right
+        const yArc = (1 - cosPhi) * 14; // Gentle vertical film-reel droop toward outer edges
 
-        // Keep video cards 100% solid opaque (never see-through); darken angled side cards via opaque black shade
+        // Smooth fade into shadow near the outer rim of the reel (1.35 .. 2.15 slots)
+        let opacity = 1;
+        if (absSlots > 1.35) {
+          const t = Math.min(1, (absSlots - 1.35) / 0.8);
+          opacity = 1 - t * t * (3 - 2 * t);
+        }
+
+        // Cinema spotlight shading: center frame is 100% lit, angled side frames dim smoothly as they curve away
         const shadeEl = shadeRefs.current[i];
         if (shadeEl) {
-          const dim = Math.max(0, (1 - Math.pow(cos, 1.35)) * 0.6 * (1 - hMix));
+          const dim = Math.min(0.68, (1 - Math.pow(Math.max(0, cosPhi), 1.6)) * 0.85);
           shadeEl.style.opacity = dim.toFixed(3);
         }
 
         el.style.visibility = 'visible';
-        el.style.transform = `perspective(1350px) translate3d(${x.toFixed(
+        el.style.transform = `translate3d(${x.toFixed(2)}px, ${yArc.toFixed(
           2
-        )}px, 0px, 0px) scale(${scale.toFixed(3)}) rotateY(${rotY.toFixed(
-          2
-        )}deg)`;
-        el.style.opacity = '1';
-        el.style.zIndex = String(Math.round(cos * 100 + hMix * 30));
-        el.style.pointerEvents = absDeg < 54 ? 'auto' : 'none';
+        )}px, ${z.toFixed(2)}px) rotateY(${phiDeg.toFixed(2)}deg)`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.pointerEvents = absSlots < 1.45 ? 'auto' : 'none';
       }
 
       rafId = requestAnimationFrame(tick);
@@ -348,16 +386,22 @@ const FeaturedWork = ({ onPlayVideo }) => {
       observer.observe(sectionRef.current);
     }
 
-    updateStageWidth();
-    window.addEventListener('resize', updateStageWidth, { passive: true });
+    updateGeometry();
+    window.addEventListener('resize', updateGeometry, { passive: true });
+    const stageRo =
+      typeof ResizeObserver !== 'undefined' && stageRef.current
+        ? new ResizeObserver(updateGeometry)
+        : null;
+    if (stageRo && stageRef.current) stageRo.observe(stageRef.current);
     rafId = requestAnimationFrame(tick);
 
     return () => {
-      window.removeEventListener('resize', updateStageWidth);
+      window.removeEventListener('resize', updateGeometry);
+      if (stageRo) stageRo.disconnect();
       if (observer) observer.disconnect();
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [snapToNearest, stepDeg, total]);
+  }, [total]);
 
   const onPointerDown = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
@@ -368,7 +412,7 @@ const FeaturedWork = ({ onPlayVideo }) => {
     dragLastTimeRef.current = performance.now();
     pointerCapturedIdRef.current = null;
     velocityRef.current = 0;
-    targetAngleRef.current = null;
+    targetPosRef.current = null;
   };
 
   const onPointerMove = (e) => {
@@ -385,6 +429,7 @@ const FeaturedWork = ({ onPlayVideo }) => {
       dragMovedRef.current = true;
       hoveredIdxRef.current = null;
       setHoveredIdx(null);
+      setPlayingPreviewIdx(null);
       if (stageRef.current && e.pointerId !== undefined) {
         try {
           stageRef.current.setPointerCapture(e.pointerId);
@@ -393,12 +438,11 @@ const FeaturedWork = ({ onPlayVideo }) => {
       }
     }
 
-    const degPerPx =
-      (stepDeg / 40) * (180 / Math.PI / Math.max(240, radiusXRef.current));
-    const deltaDeg = -dx * degPerPx;
-    angleRef.current += deltaDeg;
+    const pitchPx = Math.max(180, cardWidthRef.current + 16);
+    const deltaSlots = -dx / pitchPx;
+    posRef.current += deltaSlots;
 
-    const instantVel = deltaDeg / dt;
+    const instantVel = deltaSlots / dt;
     velocityRef.current = velocityRef.current * 0.45 + instantVel * 0.55;
   };
 
@@ -418,22 +462,16 @@ const FeaturedWork = ({ onPlayVideo }) => {
     }
 
     if (dragMovedRef.current) {
-      const idleMs = performance.now() - dragLastTimeRef.current;
-      const snapVel = 18 * (stepDeg / 40);
-      const maxVel = 260 * (stepDeg / 40);
-      if (idleMs > 90 || Math.abs(velocityRef.current) < snapVel) {
-        velocityRef.current = 0;
-        snapToNearest();
-      } else {
-        velocityRef.current = Math.max(-maxVel, Math.min(maxVel, velocityRef.current));
-      }
-      resumeAutoAtRef.current = performance.now() + 2400;
+      velocityRef.current = Math.max(-4.2, Math.min(4.2, velocityRef.current));
+      resumeAutoAtRef.current = performance.now() + 500;
     }
   };
 
   const handleCardClick = (vid, idx) => {
     if (dragMovedRef.current) return;
-    if (idx === activeIdxRef.current) {
+    const currentMod = ((posRef.current % total) + total) % total;
+    const dist = Math.abs(wrapSlots(idx - currentMod, total));
+    if (dist < 0.38) {
       hoveredIdxRef.current = null;
       setHoveredIdx(null);
       setPlayingPreviewIdx(null);
@@ -449,19 +487,10 @@ const FeaturedWork = ({ onPlayVideo }) => {
     <section
       ref={sectionRef}
       id="featured"
-      className="relative py-12 tablet:py-16 overflow-hidden rounded-3xl bg-gradient-to-b from-[#0c090a]/20 via-[#090708]/42 to-[#060506]/74"
+      className="relative py-7 tablet:py-10 md:py-12 laptop:py-14 desktop:py-16 overflow-hidden rounded-none bg-gradient-to-b from-[#070608]/55 via-[#050508]/78 to-[#030305]/94"
     >
-      {/* Barrel-Curved 35mm SVG Clip Path */}
-      <svg width="0" height="0" className="absolute" aria-hidden="true">
-        <defs>
-          <clipPath id="filmBarrelClip" clipPathUnits="objectBoundingBox">
-            <path d="M 0.018,0.048 Q 0.5,-0.032 0.982,0.048 Q 1.014,0.5 0.982,0.952 Q 0.5,1.032 0.018,0.952 Q -0.014,0.5 0.018,0.048 Z" />
-          </clipPath>
-        </defs>
-      </svg>
-
-      <div className="max-w-7xl mx-auto px-4 tablet:px-8 laptop:px-14">
-        <div className="flex flex-col tablet:flex-row gap-6 laptop:gap-10">
+      <div className="max-w-7xl mx-auto px-3.5 min-[390px]:px-4 tablet:px-6 md:px-8 laptop:px-11 desktop:px-12">
+        <div className="flex flex-col tablet:flex-row gap-4 md:gap-6 laptop:gap-8">
           {/* Left Vertical Rail */}
           <div className="hidden tablet:flex flex-col items-center pt-4 w-8 shrink-0 z-20">
             <div className="h-14 w-[1px] bg-white/25 mb-4" />
@@ -480,19 +509,19 @@ const FeaturedWork = ({ onPlayVideo }) => {
               </span>
             </div>
 
-            {/* Monumental Roman "SHOWREEL" Backdrop (scaled slightly smaller) */}
+            {/* Monumental Roman "SHOWREEL" Backdrop */}
             <div className="relative text-center select-none">
               <div
                 aria-hidden="true"
-                className="pointer-events-none flex justify-center overflow-hidden -mb-[5.8vw] tablet:-mb-[4.8vw] laptop:-mb-[3.6rem]"
+                className="pointer-events-none flex justify-center overflow-hidden -mb-[5.4vw] tablet:-mb-[4.4vw] laptop:-mb-[3.2rem]"
               >
-                <span className="font-serif font-light uppercase text-[13vw] tablet:text-[11.5vw] laptop:text-[7.8rem] leading-[0.84] tracking-[0.06em] bg-gradient-to-b from-white/[0.17] via-white/[0.08] to-transparent bg-clip-text text-transparent whitespace-nowrap">
+                <span className="font-serif font-light uppercase text-[12.5vw] tablet:text-[10.5vw] laptop:text-[7.2rem] leading-[0.84] tracking-[0.06em] bg-gradient-to-b from-white/[0.17] via-white/[0.08] to-transparent bg-clip-text text-transparent whitespace-nowrap">
                   SHOWREEL
                 </span>
               </div>
             </div>
 
-            {/* Horizontal 3D Cylindrical Barrel Film-Strip Stage + Glossy Floor Reflection */}
+            {/* True 3D Cylindrical Film-Reel Stage (shared 1150px perspective + non-overlapping tangent frames = zero z-index pop) */}
             <div
               ref={stageRef}
               onMouseEnter={() => {
@@ -508,19 +537,31 @@ const FeaturedWork = ({ onPlayVideo }) => {
               onPointerMove={onPointerMove}
               onPointerUp={finishDrag}
               onPointerCancel={finishDrag}
-              className="relative z-20 w-full h-[245px] tablet:h-[355px] laptop:h-[410px] flex items-start justify-center pt-2 tablet:pt-3 cursor-grab active:cursor-grabbing touch-pan-y select-none"
+              style={{
+                perspective: '1150px',
+                perspectiveOrigin: '50% 44%',
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
+                maskImage:
+                  'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
+              }}
+              className="relative z-20 w-full overflow-hidden h-[56vw] min-h-[205px] max-h-[305px] tablet:max-h-none tablet:h-[315px] laptop:h-[355px] flex items-start justify-center pt-2 tablet:pt-3 cursor-grab active:cursor-grabbing touch-pan-y select-none"
             >
               {/* Deep Obsidian Stage Floor Shadow */}
               <div
                 aria-hidden="true"
                 style={{
                   background:
-                    'radial-gradient(ellipse 68% 42% at 50% 78%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%)',
+                    'radial-gradient(ellipse 68% 42% at 50% 78%, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.56) 55%, transparent 100%)',
                 }}
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] z-0"
               />
 
-              <div className="relative w-full h-full flex items-start justify-center">
+              {/* Shared 3D Coordinate Space for the Cylindrical Film Reel */}
+              <div
+                style={{ transformStyle: 'preserve-3d' }}
+                className="relative w-full h-full flex items-start justify-center"
+              >
                 {videoData.map((vid, idx) => {
                   const isPlayingInline = playingPreviewIdx === idx;
                   const isFront = activeIdx === idx;
@@ -544,50 +585,54 @@ const FeaturedWork = ({ onPlayVideo }) => {
                         }
                       }}
                       onClick={() => handleCardClick(vid, idx)}
-                      style={{ willChange: 'transform, opacity' }}
-                      className="group absolute top-2 tablet:top-3 w-[74vw] tablet:w-[53vw] laptop:w-[515px] cursor-pointer"
+                      style={{
+                        backfaceVisibility: 'hidden',
+                        WebkitBackfaceVisibility: 'hidden',
+                        willChange: 'transform, opacity',
+                      }}
+                      className="group absolute top-2 tablet:top-3 w-[390px] cursor-pointer"
                     >
-                      {/* Main Barrel-Curved 35mm Film Frame */}
-                      <div
-                        style={{ clipPath: 'url(#filmBarrelClip)' }}
-                        className="relative w-full aspect-[16/10.2] overflow-hidden bg-[#0c0c10] shadow-[0_32px_90px_rgba(0,0,0,0.95)]"
-                      >
+                      {/* 35mm Film Frame */}
+                      <div className="relative w-full aspect-[16/10.2] rounded-none overflow-hidden bg-[#0b0b0f] border border-white/[0.14] shadow-[0_26px_74px_rgba(0,0,0,0.92)]">
+                        {/* Top & Bottom 35mm Celluloid Film Strip Borders + Sprocket Perforations */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-[12%] bg-gradient-to-b from-black/90 via-black/70 to-transparent z-10"
+                        />
                         <SprocketRow position="top" />
-
-                        <div className="pointer-events-none absolute inset-x-0 top-0 h-[15%] bg-gradient-to-b from-black/55 to-transparent z-10" />
 
                         <FilmThumb vid={vid} />
 
                         {isPlayingInline && <HoverVideoPreview vid={vid} />}
 
-                        {/* Atmospheric lower vignette for title legibility */}
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/15 z-10" />
+                        {/* Atmospheric lower vignette for title & bottom sprockets */}
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/88 via-black/18 to-transparent z-10" />
 
-                        {/* Solid dark cinema lighting shade for angled side cards (keeps cards 100% non-transparent) */}
+                        {/* Smooth cinema spotlight falloff on angled side frames */}
                         <div
                           ref={(el) => {
                             shadeRefs.current[idx] = el;
                           }}
                           aria-hidden="true"
                           style={{ opacity: 0 }}
-                          className="pointer-events-none absolute inset-0 bg-[#050508] z-30"
+                          className="pointer-events-none absolute inset-0 bg-[#040406] z-30"
                         />
 
-                        {/* Subtle Play Trigger on Hover when not yet streaming */}
+                        {/* Subtle Play Trigger on Hover */}
                         {!isPlayingInline && isFront && (
                           <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-black/60 border border-white/30 text-white shadow-2xl">
-                              <FiPlay className="w-5 h-5 ml-0.5" />
+                            <div className="liquid-glass-btn flex h-11 w-11 tablet:h-12 tablet:w-12 items-center justify-center rounded-none text-white shadow-2xl">
+                              <FiPlay className="w-4 h-4 ml-0.5" />
                             </div>
                           </div>
                         )}
 
-                        {/* Classical Serif Film Title + Role/Year — fits thumbnail cleanly & wraps multi-line when long */}
-                        <div className="pointer-events-none absolute inset-x-7 tablet:inset-x-11 bottom-[11.5%] z-20 text-center">
-                          <h3 className="font-serif font-normal uppercase text-base tablet:text-2xl laptop:text-[1.7rem] leading-[1.1] tracking-[0.04em] bg-gradient-to-b from-white/95 via-[#dde6f0]/88 to-[#99a8ba]/68 bg-clip-text text-transparent drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] whitespace-normal break-words pb-0.5">
+                        {/* Classical Serif Film Title + Role/Year */}
+                        <div className="pointer-events-none absolute inset-x-4 min-[400px]:inset-x-5 tablet:inset-x-8 bottom-[12%] z-20 text-center">
+                          <h3 className="font-serif font-normal uppercase text-[12px] min-[400px]:text-[14px] tablet:text-lg laptop:text-[1.35rem] leading-[1.1] tracking-[0.04em] bg-gradient-to-b from-white/95 via-[#dde6f0]/88 to-[#99a8ba]/68 bg-clip-text text-transparent drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] whitespace-normal break-words line-clamp-2 pb-0.5">
                             {vid.title}
                           </h3>
-                          <p className="mt-1 font-serif text-[11px] tablet:text-xs font-normal tracking-[0.05em] text-white/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                          <p className="mt-0.5 font-serif text-[9.5px] min-[400px]:text-[10.5px] tablet:text-[11px] font-normal tracking-[0.05em] text-white/85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
                             {vid.role || 'Director'} / {vid.year || '2024'}
                           </p>
                         </div>
@@ -595,38 +640,30 @@ const FeaturedWork = ({ onPlayVideo }) => {
                         <SprocketRow position="bottom" />
                       </div>
 
-                      {/* Contact Grounding Shadow Seam directly under curved bottom edge */}
+                      {/* Contact Grounding Shadow Seam */}
                       <div
                         aria-hidden="true"
                         style={{
                           background:
-                            'radial-gradient(ellipse 82% 100% at 50% 50%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 58%, transparent 100%)',
+                            'radial-gradient(ellipse 82% 100% at 50% 50%, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.45) 58%, transparent 100%)',
                         }}
-                        className="pointer-events-none mx-auto -mt-2 h-5 w-[92%] z-20 relative"
+                        className="pointer-events-none mx-auto -mt-1.5 h-3.5 w-[92%] z-20 relative"
                       />
 
-                      {/* Glossy Floor Mirror Reflection (upside-down sprockets, frame & serif title fading into black) */}
+                      {/* Fitted Glossy Floor Mirror Reflection */}
                       <div
                         aria-hidden="true"
                         style={{
                           WebkitMaskImage:
-                            'linear-gradient(to bottom, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.14) 38%, transparent 78%)',
+                            'linear-gradient(to bottom, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.09) 42%, transparent 82%)',
                           maskImage:
-                            'linear-gradient(to bottom, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.14) 38%, transparent 78%)',
+                            'linear-gradient(to bottom, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.09) 42%, transparent 82%)',
                         }}
-                        className="pointer-events-none relative -mt-3.5 w-full h-[64px] tablet:h-[96px] laptop:h-[112px] overflow-hidden select-none"
+                        className="pointer-events-none relative -mt-2 w-full h-[40px] tablet:h-[62px] laptop:h-[70px] overflow-hidden select-none"
                       >
-                        <div
-                          style={{ clipPath: 'url(#filmBarrelClip)' }}
-                          className="w-full aspect-[16/10.2] origin-center -scale-y-100 blur-[0.7px] brightness-75 overflow-hidden bg-[#0c0c10] relative"
-                        >
+                        <div className="w-full aspect-[16/10.2] rounded-none origin-center -scale-y-100 opacity-75 overflow-hidden bg-[#0b0b0f] relative">
                           <FilmThumb vid={vid} />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent z-10" />
-                          <div className="absolute inset-x-7 tablet:inset-x-11 bottom-[11.5%] z-20 text-center">
-                            <span className="block font-serif font-normal uppercase text-base tablet:text-2xl laptop:text-[1.7rem] leading-[1.1] tracking-[0.04em] text-white/65 whitespace-normal break-words">
-                              {vid.title}
-                            </span>
-                          </div>
                           <SprocketRow position="bottom" />
                         </div>
                       </div>
@@ -636,36 +673,58 @@ const FeaturedWork = ({ onPlayVideo }) => {
               </div>
             </div>
 
-            {/* Editorial Info Row + Arrow Controls */}
-            <div className="relative z-20 mt-2 pt-4 border-t border-white/10 flex flex-col tablet:flex-row tablet:items-end justify-between gap-5">
-              <div>
-                <p className="text-[10px] tracking-[0.24em] uppercase text-white/50 font-medium">
+            {/* Editorial Info Row + Sharp Liquid Glass Arrow Controls (stable fixed-height caption so section never shifts during continuous reel flow) */}
+            <div className="relative z-20 mt-3 pt-4 border-t border-white/15 flex flex-col tablet:flex-row tablet:items-end justify-between gap-4 tablet:gap-5">
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] tracking-[0.24em] uppercase text-white/55 font-medium">
                   {current.category} • {current.year}
                 </p>
-                <h2 className="mt-1 font-serif text-2xl tablet:text-4xl font-medium text-white tracking-[0.01em]">
+                <h2 className="mt-1 font-serif text-lg min-[390px]:text-xl tablet:text-2xl md:text-3xl laptop:text-[2.1rem] desktop:text-4xl font-medium text-white tracking-[0.01em] truncate">
                   {current.title}
                 </h2>
-                <p className="mt-1 max-w-xl text-xs tablet:text-sm text-white/60 leading-relaxed min-h-[2rem]">
+                <p className="mt-1 max-w-xl text-[11.5px] min-[390px]:text-xs md:text-[13px] desktop:text-sm text-white/65 leading-relaxed line-clamp-2 min-h-[2.3rem]">
                   {current.description}
                 </p>
 
-                <button
-                  type="button"
-                  onClick={() => onPlayVideo(current)}
-                  className="mt-3 inline-flex items-center gap-3 rounded-sm bg-white/[0.08] hover:bg-white hover:text-[#111114] border border-white/15 px-4 py-2 text-[10px] font-semibold tracking-[0.22em] uppercase text-white transition-all duration-300"
-                >
-                  <span>View Film</span>
-                  <FiArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="mt-3.5 flex items-center justify-between tablet:justify-start gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onPlayVideo(current)}
+                    className="liquid-glass-btn inline-flex items-center gap-3 rounded-none hover:bg-white hover:text-[#111114] px-4 py-2.5 text-[10px] font-semibold tracking-[0.22em] uppercase text-white transition-all duration-300"
+                  >
+                    <span>Watch Full Video</span>
+                    <FiArrowRight className="w-3.5 h-3.5" />
+                  </button>
+
+                  {/* Mobile inline arrow switcher */}
+                  <div className="flex tablet:hidden items-center gap-2 text-white/80">
+                    <button
+                      type="button"
+                      aria-label="Previous film"
+                      onClick={handlePrev}
+                      className="liquid-glass-btn flex h-9 w-9 items-center justify-center rounded-none hover:bg-white hover:text-[#111114] transition"
+                    >
+                      <FiArrowLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next film"
+                      onClick={handleNext}
+                      className="liquid-glass-btn flex h-9 w-9 items-center justify-center rounded-none hover:bg-white hover:text-[#111114] transition"
+                    >
+                      <FiArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
               </div>
 
-              {/* Right Controls: Clean Arrow Switcher */}
-              <div className="flex items-center gap-3 self-end text-white/70">
+              {/* Tablet / Desktop Controls */}
+              <div className="hidden tablet:flex items-center gap-2.5 self-end text-white/80 shrink-0">
                 <button
                   type="button"
                   aria-label="Previous film"
                   onClick={handlePrev}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 hover:bg-white hover:text-[#111114] transition"
+                  className="liquid-glass-btn flex h-10 w-10 items-center justify-center rounded-none hover:bg-white hover:text-[#111114] transition"
                 >
                   <FiArrowLeft className="w-4 h-4" />
                 </button>
@@ -673,7 +732,7 @@ const FeaturedWork = ({ onPlayVideo }) => {
                   type="button"
                   aria-label="Next film"
                   onClick={handleNext}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 hover:bg-white hover:text-[#111114] transition"
+                  className="liquid-glass-btn flex h-10 w-10 items-center justify-center rounded-none hover:bg-white hover:text-[#111114] transition"
                 >
                   <FiArrowRight className="w-4 h-4" />
                 </button>

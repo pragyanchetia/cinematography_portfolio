@@ -1,15 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Aos from 'aos';
-import 'aos/dist/aos.css';
+import { useState } from 'react';
 
 import Nav from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import FeaturedWork from '@/components/FeaturedWork';
 import AboutMe from '@/components/AboutMe';
 import MyWork from '@/components/MyWork';
-import Testimonials from '@/components/Testimonials';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import FloatSection from '@/components/FloatSection';
@@ -18,16 +15,8 @@ import VideoModal from '@/components/VideoModal';
 const Home = () => {
   const [selectedVideo, setSelectedVideo] = useState(null);
 
-  useEffect(() => {
-    Aos.init({
-      duration: 600,
-      once: true,
-      easing: 'ease-out-cubic',
-    });
-  }, []);
-
   return (
-    <main className="min-h-screen bg-transparent text-[#f2f2f3]">
+    <main className="min-h-screen bg-transparent text-[#f6f2ec]">
       <Nav />
       <Hero />
       <FloatSection>
@@ -38,9 +27,6 @@ const Home = () => {
       </FloatSection>
       <FloatSection>
         <MyWork onPlayVideo={setSelectedVideo} />
-      </FloatSection>
-      <FloatSection>
-        <Testimonials />
       </FloatSection>
       <FloatSection>
         <Contact />

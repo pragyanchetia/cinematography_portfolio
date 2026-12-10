@@ -31,7 +31,7 @@ const Testimonials = () => {
   return (
     <section
       id="reviews"
-      className="relative py-14 tablet:py-20 px-4 tablet:px-8 laptop:px-14 max-w-7xl mx-auto"
+      className="relative py-10 tablet:py-20 px-4 tablet:px-8 laptop:px-14 max-w-7xl mx-auto"
     >
       <div className="flex flex-col tablet:flex-row gap-6 laptop:gap-10">
         {/* Left Vertical Rail */}
@@ -43,8 +43,16 @@ const Testimonials = () => {
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="mb-10">
-            <span className="text-[10px] tracking-[0.26em] uppercase text-white/45 block mb-2">
+          {/* Mobile Section Label */}
+          <div className="flex tablet:hidden items-center gap-3 mb-3">
+            <span className="h-[1px] w-8 bg-white/30" />
+            <span className="text-[10px] tracking-[0.28em] uppercase text-white/60">
+              Reviews
+            </span>
+          </div>
+
+          <div className="mb-8 tablet:mb-10">
+            <span className="text-[10px] tracking-[0.26em] uppercase text-white/50 block mb-2">
               Client &amp; Audience Words
             </span>
             <h2 className="font-serif text-3xl tablet:text-5xl font-medium text-white tracking-[0.01em]">
@@ -52,36 +60,36 @@ const Testimonials = () => {
             </h2>
           </div>
 
-          {/* Auto-Scrolling Seamless Marquee */}
+          {/* Auto-Scrolling Seamless Marquee — Sharp Liquid Glass Slabs */}
           <div
             style={{
               WebkitMaskImage:
-                'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)',
+                'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)',
               maskImage:
-                'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)',
+                'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)',
             }}
             className="relative overflow-hidden"
           >
-            <div className="animate-testimonial-marquee gap-5 py-1">
+            <div className="animate-testimonial-marquee gap-4 tablet:gap-5 py-1">
               {loopItems.map((item, idx) => (
                 <article
                   key={`${item.author}-${idx}`}
                   aria-hidden={idx >= testimonials.length}
-                  className="relative w-[82vw] max-w-[360px] tablet:w-[400px] tablet:max-w-none shrink-0 rounded-2xl bg-[#131011]/76 backdrop-blur-sm border border-[#f6f2ec]/15 p-7 tablet:p-8 flex flex-col justify-between overflow-hidden shadow-[0_16px_45px_rgba(0,0,0,0.42)]"
+                  className="liquid-glass-card relative w-[78vw] max-w-[330px] tablet:w-[400px] tablet:max-w-none shrink-0 rounded-none p-5 min-[400px]:p-6 tablet:p-8 flex flex-col justify-between overflow-hidden"
                 >
-                  <span className="pointer-events-none select-none absolute -top-5 right-6 font-serif text-[6.5rem] leading-none text-white/[0.05]">
+                  <span className="pointer-events-none select-none absolute -top-5 right-5 font-serif text-[5.5rem] tablet:text-[6.5rem] leading-none text-white/[0.06]">
                     &ldquo;
                   </span>
 
-                  <blockquote className="relative z-10 font-serif text-lg tablet:text-2xl text-white/90 leading-snug">
+                  <blockquote className="relative z-10 font-serif text-base min-[400px]:text-lg tablet:text-2xl text-white/90 leading-snug">
                     &ldquo;{item.quote}&rdquo;
                   </blockquote>
 
-                  <div className="mt-7 pt-5 border-t border-white/10">
+                  <div className="mt-6 tablet:mt-7 pt-4 tablet:pt-5 border-t border-white/15">
                     <div className="font-display text-xs tablet:text-sm font-semibold uppercase tracking-wider text-white">
                       {item.author}
                     </div>
-                    <div className="text-xs text-white/45 mt-0.5">
+                    <div className="text-xs text-white/50 mt-0.5">
                       {item.project}
                     </div>
                   </div>

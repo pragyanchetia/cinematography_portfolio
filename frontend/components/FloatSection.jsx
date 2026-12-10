@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { registerShrink } from '@/lib/scrollShrink';
 
-// Unified floating warm-smoked frosted-glass frame harmonized with the evening video backdrop
+// Lightweight sharp-edged Liquid Glass architectural frame scaled across Mobile, iPad, Laptop & Desktop
 const FloatSection = ({ children, className = '' }) => {
   const outerRef = useRef(null);
   const innerRef = useRef(null);
@@ -13,21 +13,16 @@ const FloatSection = ({ children, className = '' }) => {
   return (
     <div
       ref={outerRef}
-      className="relative px-3 tablet:px-6 laptop:px-10 my-7 tablet:my-10 laptop:my-14"
+      className="relative px-2.5 min-[390px]:px-3.5 tablet:px-5 md:px-7 laptop:px-9 desktop:px-10 my-4 min-[390px]:my-5 tablet:my-7 md:my-9 laptop:my-11 desktop:my-14"
     >
       <div ref={innerRef}>
         <div
-          className={`group relative mx-auto max-w-[84rem] rounded-2xl tablet:rounded-3xl border border-[#f6f2ec]/[0.14] bg-[#0e0b0c]/[0.50] backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_0_rgba(246,242,236,0.13),0_22px_64px_rgba(0,0,0,0.48)] transition-[transform,border-color,background-color] duration-500 ease-out hover:-translate-y-1 hover:border-[#e6bfa3]/[0.28] hover:bg-[#0e0b0c]/[0.58] overflow-hidden ${className}`}
+          className={`liquid-glass-panel group relative mx-auto max-w-[84rem] rounded-none transition-colors duration-300 overflow-hidden ${className}`}
         >
-          {/* Warm evening specular glass sheen */}
+          {/* Static Prismatic Diagonal Liquid Glass Sheen */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-2xl tablet:rounded-3xl bg-gradient-to-br from-[#e6bfa3]/[0.055] via-white/[0.015] to-black/25"
-          />
-          {/* Opacity-only hover shadow layer */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-2xl tablet:rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 shadow-[0_30px_84px_rgba(0,0,0,0.62)]"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.075] via-[#e6bfa3]/[0.02] to-black/20"
           />
           <div className="relative z-10">{children}</div>
         </div>

@@ -1,28 +1,24 @@
 import Link from 'next/link';
-import {
-  BiLogoFacebook,
-  BiLogoInstagram,
-  BiLogoLinkedin,
-} from 'react-icons/bi';
+import { BiLogoInstagram, BiLogoYoutube } from 'react-icons/bi';
 
 const Footer = () => {
   return (
-    <footer className="relative z-10 w-full bg-[#0b090a]/76 backdrop-blur-xl border-t border-[#f6f2ec]/10 text-white/60">
-      <div className="max-w-7xl mx-auto px-5 tablet:px-8 laptop:px-14 py-12 tablet:py-16">
-        <div className="flex flex-col tablet:flex-row items-start tablet:items-center justify-between gap-8 pb-10 border-b border-white/10">
+    <footer className="liquid-glass-footer relative z-10 w-full rounded-none text-white/65">
+      <div className="max-w-7xl mx-auto px-3.5 min-[390px]:px-4 tablet:px-6 md:px-8 laptop:px-12 desktop:px-14 py-8 tablet:py-11 laptop:py-14 desktop:py-16">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5 md:gap-7 laptop:gap-8 pb-6 tablet:pb-8 laptop:pb-10 border-b border-white/15">
           <div>
             <Link
               href="/"
-              className="font-display text-2xl font-bold tracking-[0.18em] text-white uppercase"
+              className="font-display text-lg min-[390px]:text-xl laptop:text-2xl font-bold tracking-[0.18em] text-white uppercase"
             >
               CHAWDANG CHINMOY
             </Link>
-            <p className="mt-2 text-xs tracking-[0.2em] uppercase text-white/45">
-              Enthusiast Filmmaker • FreakyFrames.Cine
+            <p className="mt-1.5 text-[10.5px] tablet:text-xs tracking-[0.2em] uppercase text-white/50">
+              Enthusiast Filmmaker
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs uppercase tracking-[0.16em]">
+          <div className="flex flex-wrap items-center gap-4 min-[390px]:gap-5 laptop:gap-6 text-[11px] laptop:text-xs uppercase tracking-[0.15em] laptop:tracking-[0.16em]">
             <Link href="/" className="hover:text-white transition">
               Home
             </Link>
@@ -37,46 +33,37 @@ const Footer = () => {
             </Link>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <a
-              href="https://www.facebook.com/profile.php/?id=61552144665740"
+              href="https://www.youtube.com/@FreakyFrames."
               target="_blank"
               rel="noreferrer"
-              aria-label="Facebook"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/70 hover:bg-white hover:text-[#111114] transition"
+              aria-label="YouTube"
+              className="liquid-glass-btn flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-none text-white/80 hover:bg-white hover:text-[#111114] transition"
             >
-              <BiLogoFacebook className="w-4 h-4" />
+              <BiLogoYoutube className="w-4 h-4" />
             </a>
             <a
               href="https://www.instagram.com/freakyframes.cine"
               target="_blank"
               rel="noreferrer"
               aria-label="Instagram"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/70 hover:bg-white hover:text-[#111114] transition"
+              className="liquid-glass-btn flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-none text-white/80 hover:bg-white hover:text-[#111114] transition"
             >
               <BiLogoInstagram className="w-4 h-4" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/chawdang-chinmoy-45ba91266"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/70 hover:bg-white hover:text-[#111114] transition"
-            >
-              <BiLogoLinkedin className="w-4 h-4" />
             </a>
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/40">
+        <div className="pt-5 tablet:pt-7 laptop:pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-[11px] tablet:text-xs text-white/45">
           <p>&copy; {new Date().getFullYear()} Chawdang Chinmoy. All rights reserved.</p>
           <p>
-            Designed &amp; crafted with{' '}
+            Designed &amp; developed by{' '}
             <a
               href="mailto:pragyanchetia22@gmail.com?subject=For%20Work%20Purpose"
-              className="text-white/70 hover:text-white underline underline-offset-4 transition"
+              className="text-white/80 hover:text-white underline underline-offset-4 transition"
             >
-              pragyanC
+              Pragyan Chetia
             </a>
           </p>
         </div>

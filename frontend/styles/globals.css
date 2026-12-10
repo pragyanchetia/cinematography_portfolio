@@ -12,6 +12,7 @@
     font-family: 'Forum', 'Cormorant', Georgia, serif;
     font-variant-numeric: lining-nums;
     font-feature-settings: 'lnum' 1;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -27,6 +28,109 @@
   .italic {
     font-family: 'Cormorant', 'Playfair Display', Georgia, serif;
   }
+}
+
+/* ==========================================================================
+   GPU-FAST LIQUID GLASS SYSTEM (Sharp Beveled Edges, Zero SVG Filter Lag,
+   Zero Nested Backdrop-Blur Passes)
+   ========================================================================== */
+
+.liquid-glass-panel {
+  position: relative;
+  border-radius: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(22, 17, 19, 0.42) 38%,
+    rgba(13, 10, 11, 0.54) 100%
+  );
+  border: 1px solid rgba(246, 242, 236, 0.2);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow:
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.32),
+    inset -1px -1px 0 0 rgba(230, 191, 163, 0.18),
+    inset 0 1px 22px 0 rgba(255, 255, 255, 0.05),
+    0 22px 60px rgba(0, 0, 0, 0.52);
+}
+
+.liquid-glass-panel:hover {
+  border-color: rgba(230, 191, 163, 0.34);
+}
+
+.liquid-glass-nav {
+  border-radius: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(20, 15, 17, 0.5) 45%,
+    rgba(13, 10, 11, 0.62) 100%
+  );
+  border: 1px solid rgba(246, 242, 236, 0.22);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset -1px -1px 0 0 rgba(230, 191, 163, 0.18),
+    0 16px 42px rgba(0, 0, 0, 0.5);
+}
+
+.liquid-glass-nav-scrolled {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(18, 13, 15, 0.68) 45%,
+    rgba(12, 9, 10, 0.78) 100%
+  );
+  border-color: rgba(246, 242, 236, 0.26);
+}
+
+/* Inner cards & buttons use pure translucent specular glass bevels without
+   nested backdrop-filter passes so scrolling stays locked at 60/120fps */
+.liquid-glass-card {
+  position: relative;
+  border-radius: 0;
+  background: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(22, 17, 19, 0.62) 42%,
+    rgba(14, 11, 12, 0.76) 100%
+  );
+  border: 1px solid rgba(246, 242, 236, 0.18);
+  box-shadow:
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.26),
+    inset -1px -1px 0 0 rgba(230, 191, 163, 0.14),
+    0 14px 36px rgba(0, 0, 0, 0.42);
+}
+
+.liquid-glass-card:hover {
+  border-color: rgba(230, 191, 163, 0.42);
+}
+
+.liquid-glass-btn {
+  border-radius: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.045) 100%
+  );
+  border: 1px solid rgba(246, 242, 236, 0.22);
+  box-shadow:
+    inset 1px 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset -1px -1px 0 0 rgba(230, 191, 163, 0.14);
+}
+
+.liquid-glass-footer {
+  border-radius: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 15, 17, 0.56) 0%,
+    rgba(11, 9, 10, 0.78) 100%
+  );
+  border-top: 1px solid rgba(246, 242, 236, 0.18);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
 }
 
 /* Masked baseline line-by-line reveal for Hero typography */
@@ -100,7 +204,6 @@
   mask-size: 290% 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  will-change: transform, filter, opacity, mask-position;
   animation: heroMorphLeftRight 2.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -111,7 +214,6 @@
 }
 
 .hero-line-item {
-  will-change: transform, opacity;
   animation: heroLineRise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -121,7 +223,6 @@ span.hero-line-item {
 
 .hero-rule-draw {
   transform-origin: left center;
-  will-change: transform, opacity;
   animation: heroRuleDraw 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -136,29 +237,26 @@ span.hero-line-item {
   }
 }
 
-/* Responsive widescreen-fitted 9:16 YouTube Short background plane:
-   - Mobile / Portrait: natural 1:1 9:16 cover (nearly entire vertical frame visible).
-   - Desktop / Widescreen: fits ~40%+ more vertical frame height in view while smoothly
-     spanning full 100vw width with zero black bars or seams. */
-.bg-short-fit-iframe {
-  width: max(106vw, calc(106vh * 9 / 16));
-  height: max(106vh, calc(106vw * 16 / 9));
-  transform: translate3d(-50%, -50%, 0);
-}
-
-@media (min-aspect-ratio: 11/10) {
-  .bg-short-fit-iframe {
-    width: max(82vw, calc(106vh * 9 / 16));
-    height: max(106vh, calc(82vw * 16 / 9));
-    transform: translate3d(-50%, -50%, 0) scaleX(1.26);
-  }
-}
-
-/* Vertical editorial rail text (matches flow.png) */
+/* Vertical editorial rail text */
 .vertical-label {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   letter-spacing: 0.28em;
+}
+
+@keyframes carouselCaptionFade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-carousel-caption {
+  animation: carouselCaptionFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Smooth infinite marquee for auto-scrolling testimonials */
@@ -181,7 +279,7 @@ span.hero-line-item {
   animation-play-state: paused;
 }
 
-/* Custom subtle dark scrollbar */
+/* Custom sharp dark scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -192,7 +290,7 @@ span.hero-line-item {
 
 ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.25);
-  border-radius: 9999px;
+  border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {

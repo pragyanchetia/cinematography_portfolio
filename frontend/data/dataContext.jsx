@@ -193,27 +193,11 @@ export const videoData = [
     role: 'Director',
   },
   {
-    embededCode: 'sT_UUVJBXCg',
-    title: 'Code 171',
-    description: 'High-contrast atmospheric music video with dynamic pacing.',
-    category: 'Music Video',
-    year: '2024',
-    role: 'Director & Editor',
-  },
-  {
     embededCode: 'FShDBond7Zg',
     title: 'Girls Volleyball Tournament',
     description: 'High-energy tournament highlight reel organized by PBH.',
     category: 'Promo',
     year: '2023',
     role: 'Videographer',
-  },
-  {
-    embededCode: 'RI_W2zD19fg',
-    title: 'Superstar Entry',
-    description: 'Dramatic theatrical entry sequence cut for maximum impact.',
-    category: 'Special',
-    year: '2024',
-    role: 'Director',
   },
 ];

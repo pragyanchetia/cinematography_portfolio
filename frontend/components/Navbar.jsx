@@ -5,12 +5,12 @@ import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import { HiOutlineMenuAlt4, HiX } from 'react-icons/hi';
 import { FiArrowUpRight } from 'react-icons/fi';
+import { openMailModal } from '@/components/MailModal';
 
 const navItems = [
   { label: 'Featured', href: '/#featured' },
   { label: 'About', href: '/#about' },
   { label: 'Projects', href: '/#work', testId: 'workRoute' },
-  { label: 'Reviews', href: '/#reviews' },
   { label: 'Contact', href: '/#contact' },
 ];
 
@@ -21,11 +21,26 @@ const Nav = () => {
   const [activeHash, setActiveHash] = useState('');
   const [isOpen, setIsOpen] = useState(false);
 
+  const headerRef = useRef(null);
   const lastScrollYRef = useRef(0);
   const navLockUntilRef = useRef(0);
+  const visibleRef = useRef(true);
+  const scrolledRef = useRef(false);
 
+  // Close mobile popover when tapping outside
   useEffect(() => {
-    const sectionIds = ['featured', 'about', 'work', 'reviews', 'contact'];
+    if (!isOpen) return;
+    const handleOutside = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    return () => document.removeEventListener('pointerdown', handleOutside);
+  }, [isOpen]);
+
+  // Zero-reflow scroll handler
+  useEffect(() => {
     let rafId = null;
 
     const evaluateScroll = () => {
@@ -33,52 +48,32 @@ const Nav = () => {
       const currentY = Math.max(0, window.scrollY);
       const prevY = lastScrollYRef.current;
       const delta = currentY - prevY;
-
-      setScrolled(currentY > 36);
-
-      // Hide on scroll down, reveal on scroll up (keep visible near top or during anchor jump)
-      if (currentY < 80 || performance.now() < navLockUntilRef.current) {
-        setVisible(true);
-      } else if (delta > 10 && currentY > 110) {
-        setVisible(false);
-        setIsOpen(false);
-      } else if (delta < -6) {
-        setVisible(true);
-      }
-
       lastScrollYRef.current = currentY;
 
-      if (pathname !== '/') {
-        setActiveHash('');
-        return;
+      const nextScrolled = currentY > 36;
+      if (nextScrolled !== scrolledRef.current) {
+        scrolledRef.current = nextScrolled;
+        setScrolled(nextScrolled);
       }
 
-      if (currentY < 220) {
-        setActiveHash('');
-        return;
+      let nextVisible = visibleRef.current;
+      if (currentY < 80 || performance.now() < navLockUntilRef.current) {
+        nextVisible = true;
+      } else if (delta > 10 && currentY > 110) {
+        nextVisible = false;
+        setIsOpen(false);
+      } else if (delta < -6) {
+        nextVisible = true;
       }
 
-      // Highlight Contact when scrolled to the bottom of the page
-      const nearBottom =
-        window.innerHeight + currentY >=
-        document.documentElement.scrollHeight - 80;
-      if (nearBottom) {
-        setActiveHash('/#contact');
-        return;
+      if (nextVisible !== visibleRef.current) {
+        visibleRef.current = nextVisible;
+        setVisible(nextVisible);
       }
 
-      const triggerLine = Math.min(280, window.innerHeight * 0.36);
-      let currentSection = '';
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= triggerLine) {
-            currentSection = `/#${id}`;
-          }
-        }
+      if (pathname === '/' && currentY < 200) {
+        setActiveHash((prev) => (prev === '' ? prev : ''));
       }
-      setActiveHash(currentSection);
     };
 
     const onScroll = () => {
@@ -96,8 +91,37 @@ const Nav = () => {
     };
   }, [pathname]);
 
+  // Passive IntersectionObserver for active nav link
+  useEffect(() => {
+    if (pathname !== '/' || typeof IntersectionObserver === 'undefined') {
+      setActiveHash('');
+      return;
+    }
+
+    const sectionIds = ['featured', 'about', 'work', 'contact'];
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (window.scrollY < 200) return;
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveHash(`/#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: '-28% 0px -55% 0px', threshold: 0 }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+
+    return () => io.disconnect();
+  }, [pathname]);
+
   const handleNavClick = (e, href) => {
     setIsOpen(false);
+    visibleRef.current = true;
     setVisible(true);
     if (pathname === '/' && href.startsWith('/#')) {
       const id = href.slice(2);
@@ -116,39 +140,40 @@ const Nav = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+      ref={headerRef}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         showBar
           ? 'translate-y-0 opacity-100'
           : '-translate-y-[130%] opacity-0 pointer-events-none'
       }`}
     >
       <div
-        className={`mx-auto px-4 tablet:px-8 laptop:px-14 transition-[max-width] duration-500 ease-out ${
-          scrolled ? 'max-w-6xl' : 'max-w-7xl'
+        className={`mx-auto px-2.5 min-[400px]:px-3.5 tablet:px-6 laptop:px-8 transition-[max-width] duration-500 ease-out ${
+          scrolled ? 'max-w-6xl' : 'max-w-[90rem]'
         }`}
       >
         <div
-          className={`rounded-2xl backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${
+          className={`liquid-glass-nav relative rounded-none transition-colors duration-300 ${
             scrolled || pathname !== '/'
-              ? 'mt-2.5 tablet:mt-3 px-5 tablet:px-6 py-2.5 bg-[#100d0e]/[0.78] border border-[#f6f2ec]/20 shadow-[0_18px_48px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(246,242,236,0.12)]'
-              : 'mt-4 tablet:mt-5 px-5 tablet:px-7 py-3.5 bg-[#120f10]/[0.52] border border-[#f6f2ec]/15 shadow-[inset_0_1px_0_rgba(246,242,236,0.1)]'
+              ? 'liquid-glass-nav-scrolled mt-1.5 md:mt-2.5 px-3.5 md:px-5 laptop:px-6 py-2 md:py-2.5'
+              : 'mt-2 md:mt-3.5 laptop:mt-4 px-3.5 md:px-6 laptop:px-7 py-2 md:py-3 laptop:py-3.5'
           }`}
         >
-          <nav className="flex items-center justify-between">
-            {/* Brand Logo */}
+          <nav className="flex items-center justify-between gap-2">
+            {/* Brand Logo — scaled cleanly per device tier */}
             <Link
               href="/"
               data-testid="home"
-              className="group flex items-baseline gap-1 font-display text-lg tablet:text-xl font-bold tracking-[0.18em] text-white uppercase"
+              className="group flex items-baseline gap-0.5 font-display text-[15px] min-[390px]:text-base md:text-lg laptop:text-xl font-bold tracking-[0.16em] md:tracking-[0.18em] text-white uppercase"
             >
               <span>CHINMOY</span>
-              <span className="text-[10px] font-normal text-white/60 group-hover:text-white transition-colors align-super">
+              <span className="text-[9px] md:text-[10px] font-normal text-white/60 group-hover:text-white transition-colors align-super">
                 ®
               </span>
             </Link>
 
-            {/* Center Navigation Links */}
-            <ul className="hidden laptop:flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/10 px-2 py-1">
+            {/* Center Navigation Links — shown on iPad (768px+), Laptop & Desktop */}
+            <ul className="hidden md:flex items-center gap-0.5 laptop:gap-1 rounded-none bg-white/[0.06] border border-white/15 p-0.5 laptop:p-1 shadow-[inset_1px_1px_0_rgba(255,255,255,0.16)]">
               {navItems.map((item) => {
                 const isActive = activeHash === item.href;
                 return (
@@ -157,9 +182,9 @@ const Nav = () => {
                       href={item.href}
                       data-testid={item.testId}
                       onClick={(e) => handleNavClick(e, item.href)}
-                      className={`px-4 py-1.5 rounded-full text-xs font-medium tracking-[0.08em] uppercase transition-all duration-300 inline-block ${
+                      className={`px-2.5 lg:px-4 py-1 lg:py-1.5 rounded-none text-[11px] laptop:text-xs font-medium tracking-[0.07em] laptop:tracking-[0.08em] uppercase transition-colors duration-200 inline-block ${
                         isActive
-                          ? 'bg-white text-[#111114] shadow-[0_4px_14px_rgba(255,255,255,0.25)] scale-[1.02]'
+                          ? 'bg-white text-[#111114]'
                           : 'text-white/80 hover:text-white hover:bg-white/10'
                       }`}
                     >
@@ -170,44 +195,45 @@ const Nav = () => {
               })}
             </ul>
 
-            {/* Right Action */}
-            <div className="hidden tablet:flex items-center">
-              <a
-                href="mailto:chinmoygogoi427@gmail.com?subject=Let's%20Connect"
-                className="group inline-flex items-center gap-2 rounded-full bg-white text-[#111114] px-4 py-2 text-xs font-semibold tracking-[0.06em] uppercase hover:bg-white/90 transition-all duration-300 shadow-sm"
+            {/* Right Action — shown on iPad (768px+), Laptop & Desktop */}
+            <div className="hidden md:flex items-center">
+              <button
+                type="button"
+                onClick={openMailModal}
+                className="group inline-flex items-center gap-2 laptop:gap-2.5 rounded-none bg-white text-[#111114] pl-3 laptop:pl-4 pr-1.5 laptop:pr-2 py-1.5 laptop:py-2 text-[11px] laptop:text-xs font-semibold tracking-[0.06em] uppercase hover:bg-[#e6bfa3] transition-colors duration-200 shadow-sm cursor-pointer"
               >
                 <span>Let&apos;s Talk</span>
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#111114] text-white transition-transform duration-300 group-hover:rotate-45">
-                  <FiArrowUpRight className="w-3 h-3" />
+                <span className="flex h-4 w-4 laptop:h-5 laptop:w-5 items-center justify-center rounded-none bg-[#111114] text-white transition-transform duration-300 group-hover:rotate-45">
+                  <FiArrowUpRight className="w-2.5 h-2.5 laptop:w-3 laptop:h-3" />
                 </span>
-              </a>
+              </button>
             </div>
 
-            {/* Mobile Menu Button */}
+            {/* Mobile-Only Compact Menu Button (< 768px) */}
             <button
               type="button"
               aria-label="Toggle navigation menu"
               data-testid="dropdownFunction"
               onClick={() => setIsOpen((prev) => !prev)}
-              className="laptop:hidden flex h-10 w-10 items-center justify-center rounded-full bg-white/10 border border-white/15 text-white hover:bg-white/20 transition"
+              className="md:hidden liquid-glass-btn flex h-8 w-8 items-center justify-center rounded-none text-white hover:bg-white/20 transition"
             >
               {isOpen ? (
-                <HiX className="w-5 h-5" />
+                <HiX className="w-4 h-4" />
               ) : (
-                <HiOutlineMenuAlt4 className="w-5 h-5" />
+                <HiOutlineMenuAlt4 className="w-4 h-4" />
               )}
             </button>
           </nav>
 
-          {/* Mobile Glass Dropdown */}
+          {/* Compact Floating Right-Aligned Mobile Dropdown Popover (doesn't stretch the header across the screen) */}
           {isOpen && (
-            <div className="laptop:hidden mt-3 pt-3 border-t border-white/10">
-              <ul className="flex flex-col gap-1.5">
+            <div className="md:hidden liquid-glass-nav liquid-glass-nav-scrolled absolute right-0 top-full mt-1.5 w-48 p-2 z-50">
+              <ul className="flex flex-col gap-0.5">
                 <li>
                   <Link
                     href="/"
                     onClick={() => setIsOpen(false)}
-                    className="block rounded-xl px-4 py-2.5 text-sm font-medium tracking-wider uppercase text-white/85 hover:bg-white/10 hover:text-white transition"
+                    className="block rounded-none px-3 py-2 text-xs font-medium tracking-[0.15em] uppercase text-white/85 hover:bg-white/10 hover:text-white transition"
                   >
                     Home
                   </Link>
@@ -219,7 +245,7 @@ const Nav = () => {
                       <Link
                         href={item.href}
                         onClick={(e) => handleNavClick(e, item.href)}
-                        className={`block rounded-xl px-4 py-2.5 text-sm font-medium tracking-wider uppercase transition ${
+                        className={`block rounded-none px-3 py-2 text-xs font-medium tracking-[0.15em] uppercase transition ${
                           isActive
                             ? 'bg-white text-[#111114] font-semibold'
                             : 'text-white/85 hover:bg-white/10 hover:text-white'
@@ -231,16 +257,19 @@ const Nav = () => {
                   );
                 })}
               </ul>
-              <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between">
-                <span className="text-[11px] tracking-[0.18em] uppercase text-white/50">
-                  Chawdang Chinmoy
-                </span>
-                <a
-                  href="mailto:chinmoygogoi427@gmail.com?subject=Let's%20Connect"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#111114] px-4 py-2 text-xs font-semibold uppercase tracking-wider"
+
+              <div className="mt-1.5 pt-1.5 border-t border-white/15">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    openMailModal();
+                  }}
+                  className="w-full flex items-center justify-between rounded-none bg-white text-[#111114] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#e6bfa3] transition cursor-pointer"
                 >
-                  Let&apos;s Talk <FiArrowUpRight className="w-3.5 h-3.5" />
-                </a>
+                  <span>Let&apos;s Talk</span>
+                  <FiArrowUpRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           )}

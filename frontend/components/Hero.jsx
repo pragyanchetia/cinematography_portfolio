@@ -1,85 +1,104 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { FiArrowDownRight } from 'react-icons/fi';
 import { registerShrink } from '@/lib/scrollShrink';
 
-const HERO_YT_ID = 'Ed3pjj8ysns';
-const HERO_YT_SI = 'SO1TGoJ4B9W7lBTE';
+const HERO_VIDEO_SRC = '/assets/videos/hero_video.mp4';
 const HERO_START_SEC = 6;
-const HERO_YT_EMBED_SRC = `https://www.youtube.com/embed/${HERO_YT_ID}?si=${HERO_YT_SI}&start=${HERO_START_SEC}&autoplay=1&mute=1&loop=1&playlist=${HERO_YT_ID}&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1`;
 
 const Hero = () => {
   const sectionRef = useRef(null);
   const outerRef = useRef(null);
   const frameRef = useRef(null);
-  const iframeRef = useRef(null);
+  const videoRef = useRef(null);
+  const isInViewRef = useRef(true);
+  const isModalOpenRef = useRef(false);
 
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  const [posterSrc, setPosterSrc] = useState(
-    `https://img.youtube.com/vi/${HERO_YT_ID}/maxresdefault.jpg`
+  // Subtle symmetrical center-shrink ('50% 50%') as user scrolls down from Hero
+  useEffect(
+    () => registerShrink(outerRef.current, frameRef.current, { isHero: true }),
+    []
   );
 
-  // Same lift-and-shrink engine used by every section
-  useEffect(() => registerShrink(outerRef.current, frameRef.current), []);
-
-  // Passively listen for YouTube PLAYING state (1) — never sends pauseVideo/playVideo so YouTube's play/pause icon never appears; seeks back to 6s cleanly on loop end (0)
+  // Start from 6s and only decode hero video while visible & modal closed
   useEffect(() => {
-    const handleMessage = (e) => {
-      if (
-        iframeRef.current?.contentWindow &&
-        e.source !== iframeRef.current.contentWindow
-      ) {
-        return;
-      }
-      if (
-        typeof e.origin === 'string' &&
-        !e.origin.includes('youtube.com') &&
-        !e.origin.includes('youtube-nocookie.com')
-      ) {
-        return;
-      }
-      if (!e.data || typeof e.data !== 'string') return;
-      try {
-        const payload = JSON.parse(e.data);
-        const state =
-          payload.event === 'onStateChange'
-            ? payload.info
-            : payload.event === 'infoDelivery'
-            ? payload.info?.playerState
-            : undefined;
+    const video = videoRef.current;
+    const section = sectionRef.current;
+    if (!video || !section) return;
 
-        if (state === 1) {
-          setIsVideoPlaying(true);
-        } else if (state === 0 && iframeRef.current?.contentWindow) {
-          iframeRef.current.contentWindow.postMessage(
-            JSON.stringify({
-              event: 'command',
-              func: 'seekTo',
-              args: [HERO_START_SEC, true],
-            }),
-            '*'
-          );
-        }
-      } catch {}
+    const ensureStartOffset = () => {
+      if (
+        Number.isFinite(video.duration) &&
+        video.duration > HERO_START_SEC + 1 &&
+        video.currentTime < HERO_START_SEC
+      ) {
+        try {
+          video.currentTime = HERO_START_SEC;
+        } catch {}
+      }
     };
 
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
+    const syncPlayback = () => {
+      if (!videoRef.current) return;
+      if (isInViewRef.current && !isModalOpenRef.current) {
+        videoRef.current.muted = true;
+        ensureStartOffset();
+        const p = videoRef.current.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } else {
+        videoRef.current.pause();
+      }
+    };
+
+    if (video.readyState >= 1) {
+      ensureStartOffset();
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isInViewRef.current = entry.isIntersecting;
+        syncPlayback();
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(section);
+
+    const handleModalState = (e) => {
+      isModalOpenRef.current = Boolean(e.detail?.open);
+      syncPlayback();
+    };
+    window.addEventListener('portfolio:modal-state', handleModalState);
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener('portfolio:modal-state', handleModalState);
+    };
   }, []);
 
-  const handleIframeLoad = () => {
-    const iframeEl = iframeRef.current;
-    if (iframeEl?.contentWindow) {
+  const handleLoadedMetadata = (e) => {
+    const v = e.currentTarget;
+    if (Number.isFinite(v.duration) && v.duration > HERO_START_SEC + 1) {
       try {
-        iframeEl.contentWindow.postMessage(
-          JSON.stringify({ event: 'listening', id: 'hero-yt-player' }),
-          '*'
-        );
+        v.currentTime = HERO_START_SEC;
       } catch {}
     }
-    // Fallback reveal after initial buffering clears any YouTube startup badge
-    setTimeout(() => setIsVideoPlaying(true), 2200);
+    if (isInViewRef.current && !isModalOpenRef.current) {
+      const p = v.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+  };
+
+  const handleEnded = (e) => {
+    const v = e.currentTarget;
+    try {
+      v.currentTime =
+        Number.isFinite(v.duration) && v.duration > HERO_START_SEC + 1
+          ? HERO_START_SEC
+          : 0;
+    } catch {}
+    const p = v.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
   };
 
   const handleExploreClick = (e) => {
@@ -94,66 +113,45 @@ const Hero = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-screen w-full flex items-center justify-center pt-24 tablet:pt-28 pb-10 tablet:pb-14"
+      className="relative w-full flex items-center justify-center pt-16 min-[390px]:pt-[4.5rem] md:pt-24 laptop:pt-24 desktop:pt-28 pb-4 tablet:pb-8 laptop:pb-12 desktop:pb-14"
     >
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 tablet:px-8 laptop:px-14">
+      <div className="relative z-10 w-full max-w-[90rem] mx-auto px-2.5 min-[390px]:px-3.5 tablet:px-5 md:px-6 laptop:px-8">
         <div ref={outerRef} className="relative w-full">
           <div ref={frameRef} className="relative w-full">
             {/* Warm evening ambient halo */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-6 rounded-[32px] bg-[radial-gradient(ellipse_at_center,rgba(230,191,163,0.16),transparent_70%)]"
+              className="pointer-events-none absolute -inset-3 tablet:-inset-5 laptop:-inset-6 bg-[radial-gradient(ellipse_at_center,rgba(230,191,163,0.16),transparent_70%)]"
             />
 
-            {/* Cinema frame */}
-            <div className="relative w-full min-h-[76vh] tablet:min-h-[80vh] rounded-2xl overflow-hidden bg-[#0c0a0b] border border-[#f6f2ec]/15 shadow-[0_40px_110px_rgba(0,0,0,0.62)] flex flex-col justify-between px-6 tablet:px-12 laptop:px-14 py-8 tablet:py-11">
-              {/* Solid 100% opaque YouTube background video layer (continuous muted loop starting at 0:06, zero play/pause UI) */}
+            {/* Sharp-edged Cinema Frame proportioned for Mobile -> iPad -> Laptop -> Desktop */}
+            <div className="relative w-full min-h-[62svh] min-[390px]:min-h-[65svh] tablet:min-h-[64svh] md:min-h-[68svh] laptop:min-h-[76vh] desktop:min-h-[80vh] rounded-none overflow-hidden bg-[#0c0a0b] border border-[#f6f2ec]/20 shadow-[inset_1px_1px_0_rgba(255,255,255,0.28),inset_-1px_-1px_0_rgba(230,191,163,0.16),0_40px_110px_rgba(0,0,0,0.65)] flex flex-col justify-between px-4 min-[390px]:px-5 tablet:px-8 md:px-10 laptop:px-12 desktop:px-14 py-5 min-[390px]:py-6 tablet:py-8 md:py-9 laptop:py-10 desktop:py-11">
+              {/* Native Hardware-Accelerated Hero Video */}
               <div
                 aria-hidden="true"
-                style={{ containerType: 'size' }}
                 className="pointer-events-none select-none absolute inset-0 overflow-hidden bg-black"
               >
-                {/* Instant high-res poster frame before YouTube stream begins */}
-                <img
-                  src={posterSrc}
-                  alt=""
-                  draggable={false}
-                  onError={() => {
-                    if (posterSrc.includes('maxresdefault')) {
-                      setPosterSrc(
-                        `https://img.youtube.com/vi/${HERO_YT_ID}/hqdefault.jpg`
-                      );
-                    }
-                  }}
-                  className="absolute inset-0 h-full w-full object-cover select-none"
+                <video
+                  ref={videoRef}
+                  src={HERO_VIDEO_SRC}
+                  autoPlay
+                  muted
+                  playsInline
+                  preload="auto"
+                  disablePictureInPicture
+                  onLoadedMetadata={handleLoadedMetadata}
+                  onEnded={handleEnded}
+                  className="h-full w-full object-cover"
                 />
 
-                <iframe
-                  ref={iframeRef}
-                  src={HERO_YT_EMBED_SRC}
-                  title="YouTube video player"
-                  frameBorder="0"
-                  tabIndex={-1}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  onLoad={handleIframeLoad}
-                  style={{
-                    width: 'max(116cqw, calc(116cqh * 16 / 9))',
-                    height: 'max(116cqh, calc(116cqw * 9 / 16))',
-                  }}
-                  className={`pointer-events-none select-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-0 transition-opacity duration-700 ease-out ${
-                    isVideoPlaying ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-r from-[#09090d]/60 via-[#09090d]/18 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#09090d]/50 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#09090d]/68 via-[#09090d]/24 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#09090d]/58 via-transparent to-transparent" />
               </div>
 
-              {/* Luxury Editorial Didone Typography — Slow Left-to-Right Morph */}
-              <div className="relative z-10 my-auto py-10 flex items-center">
-                <div className="max-w-4xl">
-                  <h1 className="font-serif italic font-normal leading-[0.94] tracking-[-0.01em] text-5xl tablet:text-7xl laptop:text-[5.5rem] desktop:text-[6.4rem] drop-shadow-[0_6px_28px_rgba(0,0,0,0.72)]">
+              {/* Editorial Didone Typography scaled seamlessly from 320px Mobile -> iPad -> Laptop -> Desktop */}
+              <div className="relative z-10 my-auto py-6 tablet:py-8 laptop:py-10 flex items-center">
+                <div className="max-w-4xl w-full">
+                  <h1 className="font-serif italic font-normal leading-[0.94] tracking-[-0.01em] text-[2.2rem] min-[375px]:text-[2.55rem] min-[430px]:text-[2.85rem] tablet:text-[3.5rem] md:text-[4.15rem] laptop:text-[5rem] desktop:text-[6.1rem] drop-shadow-[0_6px_28px_rgba(0,0,0,0.72)]">
                     <span
                       style={{ animationDelay: '120ms' }}
                       className="hero-morph-ltr text-[#f6f2ec]"
@@ -168,17 +166,16 @@ const Hero = () => {
                     </span>
                   </h1>
 
-                  {/* Editorial Upright Didone Subheading & Tagline */}
-                  <div className="mt-4 tablet:mt-5">
+                  <div className="mt-3 tablet:mt-4 laptop:mt-5">
                     <p
                       style={{ animationDelay: '780ms' }}
-                      className="hero-morph-ltr font-serif not-italic font-normal uppercase text-xs tablet:text-sm laptop:text-base tracking-[0.2em] text-[#e6bfa3]/90 drop-shadow-[0_2px_16px_rgba(0,0,0,0.75)]"
+                      className="hero-morph-ltr font-serif not-italic font-normal uppercase text-[9.5px] min-[375px]:text-[10.5px] tablet:text-xs md:text-[13px] laptop:text-sm desktop:text-base tracking-[0.14em] tablet:tracking-[0.18em] laptop:tracking-[0.2em] text-[#e6bfa3]/90 drop-shadow-[0_2px_16px_rgba(0,0,0,0.75)]"
                     >
                       Enthusiast Filmmaker • Visuals &amp; Films
                     </p>
                     <p
                       style={{ animationDelay: '1020ms' }}
-                      className="hero-morph-ltr mt-1 max-w-lg font-serif not-italic font-normal text-sm tablet:text-base laptop:text-lg leading-snug text-[#f4f0ea]/85 drop-shadow-[0_2px_16px_rgba(0,0,0,0.75)]"
+                      className="hero-morph-ltr mt-1 max-w-[17rem] min-[390px]:max-w-xs tablet:max-w-md laptop:max-w-lg font-serif not-italic font-normal text-xs min-[375px]:text-[13.5px] tablet:text-[15px] laptop:text-base desktop:text-lg leading-snug text-[#f4f0ea]/85 drop-shadow-[0_2px_16px_rgba(0,0,0,0.75)]"
                     >
                       Crafting visual stories and cinema that speak beyond words.
                     </p>
@@ -186,8 +183,8 @@ const Hero = () => {
                 </div>
               </div>
 
-              {/* Bottom bar — Explore CTA */}
-              <div className="relative z-10 pt-5 border-t border-white/15">
+              {/* Bottom bar — Sharp Architectural Explore CTA */}
+              <div className="relative z-10 pt-3.5 tablet:pt-4 laptop:pt-5 border-t border-white/15">
                 <div
                   style={{ animationDelay: '1150ms' }}
                   className="hero-line-item flex items-center justify-end"
@@ -195,11 +192,11 @@ const Hero = () => {
                   <a
                     href="#featured"
                     onClick={handleExploreClick}
-                    className="group inline-flex items-center gap-3 rounded-full bg-[#f6f2ec] text-[#111114] hover:bg-[#e6bfa3] pl-6 pr-2.5 py-2 text-xs font-semibold tracking-[0.16em] uppercase transition-all duration-300 shadow-[0_12px_32px_rgba(0,0,0,0.48)] hover:-translate-y-0.5"
+                    className="group inline-flex items-center gap-2.5 tablet:gap-3 rounded-none bg-[#f6f2ec] text-[#111114] hover:bg-[#e6bfa3] pl-4 tablet:pl-5 pr-1.5 tablet:pr-2 py-1.5 tablet:py-2 text-[10px] tablet:text-[11px] laptop:text-xs font-semibold tracking-[0.15em] tablet:tracking-[0.16em] uppercase transition-all duration-300 shadow-[0_12px_32px_rgba(0,0,0,0.48)] hover:-translate-y-0.5"
                   >
                     <span>Explore</span>
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#111114] text-[#f6f2ec] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5">
-                      <FiArrowDownRight className="w-3.5 h-3.5" />
+                    <span className="flex h-6 w-6 tablet:h-7 tablet:w-7 items-center justify-center rounded-none bg-[#111114] text-[#f6f2ec] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5">
+                      <FiArrowDownRight className="w-3 h-3 tablet:w-3.5 tablet:h-3.5" />
                     </span>
                   </a>
                 </div>

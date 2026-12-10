@@ -223,7 +223,7 @@ const CustomDrivePlayer = ({ driveId, title }) => {
             onClick={togglePlay}
             className="absolute inset-0 flex items-center justify-center bg-black/25 transition"
           >
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#121217]/85 border border-white/30 text-white shadow-[0_12px_40px_rgba(0,0,0,0.65)] hover:scale-105 transition-transform">
+            <span className="liquid-glass-btn flex h-16 w-16 items-center justify-center rounded-none text-white shadow-[0_12px_40px_rgba(0,0,0,0.65)] hover:scale-105 transition-transform">
               <FiPlay className="w-6 h-6 ml-1" />
             </span>
           </button>
@@ -259,33 +259,33 @@ const CustomDrivePlayer = ({ driveId, title }) => {
           }}
           className="group/bar relative h-4 flex items-center cursor-pointer mb-2"
         >
-          <div className="relative w-full h-1 group-hover/bar:h-1.5 bg-white/20 rounded-full overflow-hidden transition-all">
+          <div className="relative w-full h-1 group-hover/bar:h-1.5 bg-white/20 rounded-none overflow-hidden transition-all">
             {/* Buffered Range */}
             <div
               style={{ width: `${bufferedPct}%` }}
-              className="absolute inset-y-0 left-0 bg-white/30 rounded-full"
+              className="absolute inset-y-0 left-0 bg-white/30 rounded-none"
             />
             {/* Played Progress */}
             <div
               style={{ width: `${progressPct}%` }}
-              className="absolute inset-y-0 left-0 bg-white rounded-full"
+              className="absolute inset-y-0 left-0 bg-white rounded-none"
             />
           </div>
           {/* Playhead Thumb */}
           <span
             style={{ left: `${progressPct}%` }}
-            className="absolute -translate-x-1/2 h-3 w-3 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)] scale-0 group-hover/bar:scale-100 transition-transform"
+            className="absolute -translate-x-1/2 h-3 w-3 rounded-none bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)] scale-0 group-hover/bar:scale-100 transition-transform"
           />
         </div>
 
         {/* Controls Row */}
         <div className="flex items-center justify-between gap-3 text-white">
-          <div className="flex items-center gap-2.5 tablet:gap-3.5">
+          <div className="flex items-center gap-2 tablet:gap-3.5">
             <button
               type="button"
               aria-label={isPlaying ? 'Pause' : 'Play'}
               onClick={togglePlay}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#111114] hover:bg-white/90 transition"
+              className="flex h-8 w-8 items-center justify-center rounded-none bg-white text-[#111114] hover:bg-white/90 transition"
             >
               {isPlaying ? (
                 <FiPause className="w-3.5 h-3.5" />
@@ -298,7 +298,7 @@ const CustomDrivePlayer = ({ driveId, title }) => {
               type="button"
               aria-label="Rewind 10 seconds"
               onClick={() => skipBy(-10)}
-              className="hidden sm:flex h-7 w-7 items-center justify-center rounded-full text-white/75 hover:text-white hover:bg-white/10 transition"
+              className="hidden sm:flex h-7 w-7 items-center justify-center rounded-none text-white/75 hover:text-white hover:bg-white/10 transition"
             >
               <FiRotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -307,7 +307,7 @@ const CustomDrivePlayer = ({ driveId, title }) => {
               type="button"
               aria-label="Forward 10 seconds"
               onClick={() => skipBy(10)}
-              className="hidden sm:flex h-7 w-7 items-center justify-center rounded-full text-white/75 hover:text-white hover:bg-white/10 transition"
+              className="hidden sm:flex h-7 w-7 items-center justify-center rounded-none text-white/75 hover:text-white hover:bg-white/10 transition"
             >
               <FiRotateCw className="w-3.5 h-3.5" />
             </button>
@@ -318,7 +318,7 @@ const CustomDrivePlayer = ({ driveId, title }) => {
                 type="button"
                 aria-label={isMuted ? 'Unmute' : 'Mute'}
                 onClick={toggleMute}
-                className="flex h-7 w-7 items-center justify-center rounded-full text-white/80 hover:text-white hover:bg-white/10 transition"
+                className="flex h-7 w-7 items-center justify-center rounded-none text-white/80 hover:text-white hover:bg-white/10 transition"
               >
                 {isMuted || volume === 0 ? (
                   <FiVolumeX className="w-4 h-4" />
@@ -334,7 +334,7 @@ const CustomDrivePlayer = ({ driveId, title }) => {
                 value={isMuted ? 0 : volume}
                 aria-label="Volume"
                 onChange={handleVolumeChange}
-                className="hidden tablet:block w-16 h-1 accent-white bg-white/25 rounded-lg cursor-pointer"
+                className="hidden tablet:block w-16 h-1 accent-white bg-white/25 rounded-none cursor-pointer"
               />
             </div>
 
@@ -350,7 +350,7 @@ const CustomDrivePlayer = ({ driveId, title }) => {
             <button
               type="button"
               onClick={cycleSpeed}
-              className="rounded-md border border-white/15 bg-white/[0.08] hover:bg-white/15 px-2 py-1 font-mono text-[10px] tracking-wider text-white/85 transition"
+              className="liquid-glass-btn rounded-none hover:bg-white/15 px-2 py-1 font-mono text-[10px] tracking-wider text-white/85 transition"
             >
               {SPEEDS[speedIdx]}x
             </button>
@@ -359,7 +359,7 @@ const CustomDrivePlayer = ({ driveId, title }) => {
               type="button"
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
               onClick={toggleFullscreen}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-white/80 hover:text-white hover:bg-white/10 transition"
+              className="flex h-8 w-8 items-center justify-center rounded-none text-white/80 hover:text-white hover:bg-white/10 transition"
             >
               {isFullscreen ? (
                 <FiMinimize className="w-4 h-4" />
@@ -404,22 +404,22 @@ const VideoModal = ({ video, onClose }) => {
     <div
       data-testid="overlay"
       onClick={onClose}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#07070a]/92 p-3 tablet:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#070607]/88 backdrop-blur-md p-2.5 tablet:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
           maxWidth: video.isShort
-            ? 'min(92vw, 420px, calc((92dvh - 7.5rem) * 9 / 16))'
-            : 'min(94vw, 920px, calc((92dvh - 7.5rem) * 16 / 9))',
-          maxHeight: '92dvh',
+            ? 'min(92vw, 420px, calc((90dvh - 6.5rem) * 9 / 16))'
+            : 'min(96vw, 920px, calc((90dvh - 6.5rem) * 16 / 9))',
+          maxHeight: '90dvh',
         }}
-        className="relative w-full flex flex-col rounded-2xl bg-[#141112] border border-[#f6f2ec]/15 shadow-[0_30px_100px_rgba(0,0,0,0.85)] overflow-hidden"
+        className="liquid-glass-panel relative w-full flex flex-col rounded-none overflow-hidden"
       >
         {/* Modal Header */}
-        <div className="shrink-0 flex items-center justify-between gap-4 px-4 tablet:px-6 py-3 border-b border-white/10 bg-[#18181d]">
+        <div className="shrink-0 flex items-center justify-between gap-4 px-4 tablet:px-6 py-3 border-b border-white/15 bg-[#120e10]/65">
           <div className="min-w-0">
-            <span className="text-[10px] uppercase tracking-[0.25em] text-white/50 block">
+            <span className="text-[10px] uppercase tracking-[0.25em] text-white/55 block">
               {video.category} {video.year ? `• ${video.year}` : ''}
             </span>
             <h3 className="font-display text-sm tablet:text-base font-semibold text-white tracking-wide mt-0.5 truncate">
@@ -430,7 +430,7 @@ const VideoModal = ({ video, onClose }) => {
             type="button"
             aria-label="Close video player"
             onClick={onClose}
-            className="shrink-0 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white hover:text-black transition"
+            className="liquid-glass-btn shrink-0 flex h-8 w-8 items-center justify-center rounded-none text-white/85 hover:bg-white hover:text-black transition"
           >
             <HiX className="w-4 h-4" />
           </button>
@@ -460,7 +460,7 @@ const VideoModal = ({ video, onClose }) => {
         )}
 
         {video.description && (
-          <div className="shrink-0 px-4 tablet:px-6 py-2.5 text-xs text-white/65 bg-[#141418] border-t border-white/5 line-clamp-2">
+          <div className="shrink-0 px-4 tablet:px-6 py-2.5 text-xs text-white/70 bg-[#120e10]/65 border-t border-white/10 line-clamp-2">
             {video.description}
           </div>
         )}
