@@ -145,38 +145,43 @@ const Hero = () => {
                   className="h-full w-full object-cover"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-r from-[#070609]/76 via-[#070609]/30 to-transparent" />
-                {/* Deep Lower Shadowy Cinema Shelf rising beneath the Hero title & lower frame */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#040305]/94 via-[#060508]/58 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#070609]/48 via-[#070609]/14 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#040305]/50 via-transparent to-transparent" />
               </div>
 
-              {/* Editorial Didone Typography with Lower Shadowy Highlighting */}
+              {/* Editorial Didone Typography — Shadow Highlight Scoped Strictly to Lower Section of Title */}
               <div className="relative z-10 my-auto py-6 tablet:py-8 laptop:py-10 flex items-center">
                 <div className="relative max-w-4xl w-full">
-                  {/* Concentrated lower shadowy highlight aura cradling the bottom of the Hero title */}
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      background:
-                        'radial-gradient(ellipse 92% 72% at 32% 76%, rgba(4, 3, 6, 0.86) 0%, rgba(7, 5, 9, 0.54) 48%, transparent 82%)',
-                    }}
-                    className="pointer-events-none absolute -inset-x-6 -bottom-8 top-6 -z-10"
-                  />
+                  <div className="relative w-fit">
+                    {/* Soft upward shadow highlight strictly under the "Chawdang Chinmoy" title (zero box edges) */}
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        background:
+                          'linear-gradient(to top, rgba(4, 3, 7, 0.9) 0%, rgba(6, 5, 10, 0.62) 45%, rgba(6, 5, 10, 0.16) 78%, transparent 100%)',
+                        WebkitMaskImage:
+                          'radial-gradient(closest-side at 50% 56%, #000 28%, rgba(0, 0, 0, 0.62) 64%, transparent 100%)',
+                        maskImage:
+                          'radial-gradient(closest-side at 50% 56%, #000 28%, rgba(0, 0, 0, 0.62) 64%, transparent 100%)',
+                      }}
+                      className="pointer-events-none absolute -inset-x-7 tablet:-inset-x-10 -bottom-2.5 h-[68%] blur-[8px] -z-10"
+                    />
 
-                  <h1 className="font-serif italic font-normal leading-[0.94] tracking-[-0.01em] text-[2.2rem] min-[375px]:text-[2.55rem] min-[430px]:text-[2.85rem] tablet:text-[3.5rem] md:text-[4.15rem] laptop:text-[5rem] desktop:text-[6.1rem] drop-shadow-[0_10px_28px_rgba(0,0,0,0.92)]">
-                    <span
-                      style={{ animationDelay: '120ms' }}
-                      className="hero-morph-ltr text-[#f6f2ec]"
-                    >
-                      Chawdang
-                    </span>
-                    <span
-                      style={{ animationDelay: '440ms' }}
-                      className="hero-morph-ltr -mt-1 text-[#e6bfa3]"
-                    >
-                      Chinmoy
-                    </span>
-                  </h1>
+                    <h1 className="font-serif italic font-normal leading-[0.94] tracking-[-0.01em] text-[2.2rem] min-[375px]:text-[2.55rem] min-[430px]:text-[2.85rem] tablet:text-[3.5rem] md:text-[4.15rem] laptop:text-[5rem] desktop:text-[6.1rem] drop-shadow-[0_10px_24px_rgba(0,0,0,0.88)]">
+                      <span
+                        style={{ animationDelay: '120ms' }}
+                        className="hero-morph-ltr text-[#f6f2ec]"
+                      >
+                        Chawdang
+                      </span>
+                      <span
+                        style={{ animationDelay: '440ms' }}
+                        className="hero-morph-ltr -mt-1 text-[#e6bfa3]"
+                      >
+                        Chinmoy
+                      </span>
+                    </h1>
+                  </div>
 
                   {/* Subtle Lower Shadowy Highlight Rule directly beneath the Hero Title */}
                   <div
