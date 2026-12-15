@@ -5,14 +5,7 @@ import Link from 'next/link';
 import { videoData } from '@/data/dataContext';
 import { FiArrowRight, FiPlay } from 'react-icons/fi';
 
-const categories = [
-  'All',
-  'Short Film',
-  'Music Video',
-  'Promo',
-  'Shorts',
-  'Special',
-];
+const categories = ['All', ...new Set(videoData.map((vid) => vid.category))];
 
 const CardThumb = ({ vid }) => {
   const [thumbFailed, setThumbFailed] = useState(false);

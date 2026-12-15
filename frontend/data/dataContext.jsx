@@ -5,7 +5,7 @@ export const videoData = [
     title: 'Visual Showreel',
     description:
       'Signature cinematography and atmospheric frames streamed in our custom cinema player.',
-    category: 'visuals',
+    category: 'Visuals',
     year: '2025',
     role: 'Director & Cinematographer',
   },
