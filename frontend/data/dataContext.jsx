@@ -5,7 +5,7 @@ export const videoData = [
     title: 'Visual Showreel',
     description:
       'Signature cinematography and atmospheric frames streamed in our custom cinema player.',
-    category: 'Special',
+    category: 'visuals',
     year: '2025',
     role: 'Director & Cinematographer',
   },
@@ -37,7 +37,7 @@ export const videoData = [
       'Official teaser cut for the Assamese narrative short film Roi Asu featuring Chatrapati, Twinkle, Bhaskar & Prem.',
     category: 'Promo',
     year: '2025',
-    role: 'Cinematographer & Editor',
+    role: 'Director, Cinematographer & Editor',
   },
   {
     embededCode: 'qufJX3vNWog',
@@ -45,7 +45,7 @@ export const videoData = [
     title: 'As The Sun Sleeps Away',
     description:
       'As the sun sleeps away, the campus turns into a canvas — Tezpur University visual study by Freaky Frames.',
-    category: 'Special',
+    category: 'Visuals',
     year: '2025',
     role: 'Cinematographer & Editor',
   },
@@ -55,7 +55,7 @@ export const videoData = [
     title: 'Something In The Way',
     description:
       'Moody, shadow-drenched cinematic visual piece cut to atmospheric rhythm by Freaky Frames.',
-    category: 'Special',
+    category: 'Visuals',
     year: '2025',
     role: 'Director & Cinematographer',
   },
@@ -65,7 +65,7 @@ export const videoData = [
     title: 'Fightback',
     description:
       'High-intensity narrative short by Freaky Frames capturing resilience and grit.',
-    category: 'Short Film',
+    category: 'Visuals',
     year: '2025',
     role: 'Director & Editor',
   },
@@ -96,7 +96,7 @@ export const videoData = [
     title: 'Ruonii',
     description:
       'Cinematic visual portrait of Assamese village life, paddy fields, and traditional farming by Freaky Frames.',
-    category: 'Shorts',
+    category: 'Visuals',
     year: '2025',
     role: 'Cinematographer & Editor',
   },
@@ -107,7 +107,7 @@ export const videoData = [
     title: 'Seedlings For Transplantation',
     description:
       'Atmospheric rural Assam vignette capturing paddy seedlings pulled for transplantation by Freaky Frames.',
-    category: 'Shorts',
+    category: 'Visuals',
     year: '2025',
     role: 'Cinematographer & Editor',
   },
@@ -119,7 +119,7 @@ export const videoData = [
       'Assamese music video from Maya Michil featuring MYUR, Utathya, Samujwal, Kobeen, Kaushik & Dipshankar (Mayanad Production).',
     category: 'Music Video',
     year: '2025',
-    role: 'Cinematographer & Editor',
+    role: 'Director, Cinematographer & Editor',
   },
   {
     embededCode: 'Oz4ieMXBn0Q',
@@ -129,7 +129,7 @@ export const videoData = [
       'Assamese narrative short film (ৰৈ আছো) featuring Chatrapati, Twinkle, Bhaskar, and Subra.',
     category: 'Short Film',
     year: '2025',
-    role: 'Cinematographer & Editor',
+    role: 'Director, Cinematographer & Editor',
   },
   {
     embededCode: '0Ou76k5Hf7s',
@@ -159,7 +159,7 @@ export const videoData = [
       'Official music video for Siyor (prod. by B2) — bold performance framing, atmosphere, and rhythmic cuts.',
     category: 'Music Video',
     year: '2025',
-    role: 'Cinematographer & Editor',
+    role: 'Director, Cinematographer & Editor',
   },
   {
     embededCode: 'jscqfuN83Xo',
@@ -167,9 +167,29 @@ export const videoData = [
     title: 'On The Couch — Ep. 03',
     description:
       'Khanjan Kishore Nath on films, books, philosophy, and cinema — OTC Podcast Episode 03.',
-    category: 'Special',
+    category: 'Podcast',
     year: '2025',
-    role: 'Cinematographer & Editor',
+    role: 'Host & Editor',
+  },
+  {
+    embededCode: 'o_Bt2SbivVA',
+    embedSi: 'BgFmcCEUZ8L-6JOB',
+    title: 'On The Couch — Ep. 02',
+    description:
+      'Mintu Baruah, Dr. Jayanta Das & Ankurjyoti Deka on films, psychiatry, and Aabiskar — OTC Podcast Episode 02.',
+    category: 'Podcast',
+    year: '2025',
+    role: 'Host & Editor',
+  },
+  {
+    embededCode: '0vR-siYjmBI',
+    embedSi: 'NKwmL2eue702-pwy',
+    title: 'On The Couch — Ep. 01',
+    description:
+      'Conversation with the team of PremXL (Heavy Budget) on filmmaking and comedy — OTC Podcast Episode 01.',
+    category: 'Podcast',
+    year: '2025',
+    role: 'Host & Editor',
   },
   {
     embededCode: 'pHG5pz_YMVE',
@@ -186,7 +206,7 @@ export const videoData = [
     description: 'Cinematic cover videography of the Assamese song Anubhuti.',
     category: 'Music Video',
     year: '2024',
-    role: 'Cinematographer',
+    role: 'Cinematographer & Editor',
   },
   {
     embededCode: 'lRBCxzauFn8',
@@ -194,15 +214,15 @@ export const videoData = [
     description: 'Official Udayanmukh 3.0 event aftermovie produced with PBH.',
     category: 'Promo',
     year: '2024',
-    role: 'Director / Editor',
+    role: 'Director & Editor',
   },
   {
     embededCode: '3svT2Bdqfls',
     title: 'The Spirit Of Bihu',
     description: 'Capturing the rhythm, warmth, and cultural emotion of Bihu.',
-    category: 'Promo',
+    category: 'Visuals',
     year: '2023',
-    role: 'Filmmaker',
+    role: 'Cinematographer & Editor ',
   },
   {
     embededCode: '-Y0rr4caSjE',
@@ -210,7 +230,7 @@ export const videoData = [
     description: 'Visual storytelling and mood-driven music video production.',
     category: 'Music Video',
     year: '2024',
-    role: 'Director',
+    role: 'Director, Cinematographer & Editor',
   },
   {
     embededCode: 'FShDBond7Zg',
@@ -218,6 +238,6 @@ export const videoData = [
     description: 'High-energy tournament highlight reel organized by PBH.',
     category: 'Promo',
     year: '2023',
-    role: 'Videographer',
+    role: 'Videographer & Editor',
   },
 ];

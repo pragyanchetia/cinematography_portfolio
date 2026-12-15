@@ -149,22 +149,22 @@ const Hero = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#040305]/50 via-transparent to-transparent" />
               </div>
 
-              {/* Editorial Didone Typography — Shadow Highlight Scoped Strictly to Lower Section of Title */}
+              {/* Editorial Didone Typography — Soft Dark Shadow Highlight Behind Full Title */}
               <div className="relative z-10 my-auto py-6 tablet:py-8 laptop:py-10 flex items-center">
                 <div className="relative max-w-4xl w-full">
                   <div className="relative w-fit">
-                    {/* Soft upward shadow highlight strictly under the "Chawdang Chinmoy" title (zero box edges) */}
+                    {/* Soft dark shadow backdrop behind the full "Chawdang Chinmoy" title (zero box edges) */}
                     <div
                       aria-hidden="true"
                       style={{
                         background:
-                          'linear-gradient(to top, rgba(4, 3, 7, 0.9) 0%, rgba(6, 5, 10, 0.62) 45%, rgba(6, 5, 10, 0.16) 78%, transparent 100%)',
+                          'linear-gradient(to bottom, transparent 0%, rgba(6, 5, 10, 0.68) 18%, rgba(4, 3, 7, 0.88) 50%, rgba(6, 5, 10, 0.72) 82%, transparent 100%)',
                         WebkitMaskImage:
-                          'radial-gradient(closest-side at 50% 56%, #000 28%, rgba(0, 0, 0, 0.62) 64%, transparent 100%)',
+                          'radial-gradient(closest-side at 50% 50%, #000 38%, rgba(0, 0, 0, 0.68) 70%, transparent 100%)',
                         maskImage:
-                          'radial-gradient(closest-side at 50% 56%, #000 28%, rgba(0, 0, 0, 0.62) 64%, transparent 100%)',
+                          'radial-gradient(closest-side at 50% 50%, #000 38%, rgba(0, 0, 0, 0.68) 70%, transparent 100%)',
                       }}
-                      className="pointer-events-none absolute -inset-x-7 tablet:-inset-x-10 -bottom-2.5 h-[68%] blur-[8px] -z-10"
+                      className="pointer-events-none absolute -inset-x-8 tablet:-inset-x-12 -inset-y-5 tablet:-inset-y-6 blur-[10px] -z-10"
                     />
 
                     <h1 className="font-serif italic font-normal leading-[0.94] tracking-[-0.01em] text-[2.2rem] min-[375px]:text-[2.55rem] min-[430px]:text-[2.85rem] tablet:text-[3.5rem] md:text-[4.15rem] laptop:text-[5rem] desktop:text-[6.1rem] drop-shadow-[0_10px_24px_rgba(0,0,0,0.88)]">
